@@ -80,19 +80,16 @@ public partial class Alliance : Polity
     }
     public override int GetArmyPower()
     {
-        int ap = 0;
-
+        int power = 0;
         if (type == AllianceType.REALM)
         {
-            ap = leadState.armyPower;
-        } else
+            power = leadState.armyPower;
+        } 
+        else
         {
-            foreach (State state in memberStates)
-            {
-                ap += state.armyPower;
-            }            
+            power = Mathf.FloorToInt(memberStates.Sum(member => member.armyPower) / (float)memberStates.Count);      
         }
-        return ap;
+        return power;
     }
     public bool HasMember(State state)
     {
@@ -124,7 +121,6 @@ public partial class Alliance : Polity
         }
         return mp;
     }
-
     public override void CountPopulation()
     {        
         regions = [..memberStates.SelectMany(state => state.regions)];

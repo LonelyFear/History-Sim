@@ -8,6 +8,7 @@ using PixelHistory.Objects.Wars;
 
 namespace PixelHistory.Objects.States.Base;
 [MessagePackObject(AllowPrivate = true)]
+
 public partial class State : Polity, ISaveable
 {
     [Key(25)] public string baseName = "Nation";
@@ -24,16 +25,11 @@ public partial class State : Polity, ISaveable
     [Key(34)] public float taxRate { get; set; } = 0.3f;
     //[Key(37)] public float tributeRate { get; set; } = 0.1f;
 
-    // Alliances
     [Key(38)] public Sovereignty sovereignty = Sovereignty.INDEPENDENT;
-    //[Key(39)] public StateDiplomacyManager diplomacy;
-
     // Government   
     [Key(42)] public List<ulong?> characterIds = [];
     [Key(43)] public float stability = 1;
     [Key(45)] public uint timeAsVassal = 0;
-    [IgnoreMember] const float stabChangeChance = 0.01f;
-    [IgnoreMember] const float baseCollapseChance = 0.01f;
     [IgnoreMember] Curve collapseChanceCurve = GD.Load<Curve>("res://Curves/Simulation/CollapseChanceCurve.tres");
     // Reference IDs
     [Key(46)] ulong? lastLeaderId = null;
@@ -260,43 +256,41 @@ public partial class State : Polity, ISaveable
         // Die if our capital isnt ours
         if (capital.claimant != this) return true;
 
-        if (rng.NextSingle() < collapseChanceCurve.Sample(stability) * baseCollapseChance)
+        if (stability < Defines.MinStableStability && rng.NextSingle() < collapseChanceCurve.Sample(stability) * Defines.BaseCollapseChance)
         {
             List<State> potentialRebels = GetRebelliousVassals();
-            ongoingRebellion = StateDiplomacyManager.InWarOfType(this, WarType.CIVIL_WAR) || StateDiplomacyManager.InWarOfType(this, WarType.REVOLT);
-            
-            if (potentialRebels.Count < 1 && ongoingRebellion)
+            ongoingRebellion = DiplomacyUtility.InWarOfType(this, WarType.CIVIL_WAR) || DiplomacyUtility.InWarOfType(this, WarType.REVOLT);
+            if (!ongoingRebellion)
             {
-                return true;
-            }
-
-            if (!ongoingRebellion && potentialRebels.Count > 0)
-            {
-                // Starts a civil war
-                State leadRebel = potentialRebels[0];
-                leadRebel.LeaveAllWars();
-                leadRebel.sovereignty = Sovereignty.REBELLIOUS;
-                War civilWar = ObjectManager.StartWar(WarType.CIVIL_WAR, leadRebel, this);
-
-                foreach (State rebel in potentialRebels)
+                if (potentialRebels.Count > 0)
                 {
-                    if (rebel == leadRebel) continue;
+                    // Starts a civil war
+                    State leadRebel = potentialRebels[0];
+                    leadRebel.LeaveAllWars();
+                    leadRebel.sovereignty = Sovereignty.REBELLIOUS;
+                    War civilWar = ObjectManager.StartWar(WarType.CIVIL_WAR, leadRebel, this);
 
-                    rebel.LeaveAllWars();
-                    rebel.sovereignty = Sovereignty.REBELLIOUS;
-                    civilWar.AddParticipant(rebel, War.WarSide.AGRESSOR);
-                }
-                _ = new DeclareWarEvent(leadRebel, this, civilWar);
-                
-                //GD.Print(leadRebel.IsEnemyWithState(this));
-            }                
+                    foreach (State rebel in potentialRebels)
+                    {
+                        if (rebel == leadRebel) continue;
 
+                        rebel.LeaveAllWars();
+                        rebel.sovereignty = Sovereignty.REBELLIOUS;
+                        civilWar.AddParticipant(rebel, War.WarSide.AGRESSOR);
+                    }
+                    _ = new DeclareWarEvent(leadRebel, this, civilWar);
+                } 
+                else if (rng.NextSingle() < Defines.BaseDeletionChance)
+                {
+                    return true;
+                }                 
+            }
         }
         return false;
     }
     public void UpdateStability()
     {
-        if (rng.NextSingle() >= stabChangeChance) return;
+        if (rng.NextSingle() >= Defines.StabilityChangeChance) return;
 
         float stabilityScore = rng.NextSingle();
 
@@ -392,16 +386,16 @@ public partial class State : Polity, ISaveable
         switch (sovereignty)
         {
             case Sovereignty.COLONY:
-                displayColor = StateDiplomacyManager.GetOverlord(this).color;
+                displayColor = DiplomacyUtility.GetOverlord(this).color;
                 break;
             case Sovereignty.PROVINCE:
-                displayColor = StateDiplomacyManager.GetOverlord(this).color;
+                displayColor = DiplomacyUtility.GetOverlord(this).color;
                 break;
             case Sovereignty.PUPPET:
-                displayColor = StateDiplomacyManager.GetOverlord(this).color;
+                displayColor = DiplomacyUtility.GetOverlord(this).color;
                 break;
             case Sovereignty.REBELLIOUS:
-                displayColor = Utility.MultiColourLerp([StateDiplomacyManager.GetOverlord(this).color, new Color(0, 0, 0)], 0.5f);
+                displayColor = Utility.MultiColourLerp([DiplomacyUtility.GetOverlord(this).color, new Color(0, 0, 0)], 0.5f);
                 break;
         }
     }
@@ -446,36 +440,13 @@ public partial class State : Polity, ISaveable
         claims.Remove(region);
     }
     // Gets the power used by regions
-    public int GetCombatPower()
-    {
-        if (sovereignty == Sovereignty.INDEPENDENT)
-        {
-            return armyPower;
-        } 
-        else if (sovereignty == Sovereignty.REBELLIOUS)
-        {
-            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
-            return rebellion.attackerLeader.armyPower;
-        } 
-        else
-        {
-            if (this.GetLiege() == null)
-            {
-                GD.PushError("ERROR: Non-Independent State Without Liege!");
-                GD.PushWarning("State Deleted To Preserve Step");
-                ObjectManager.DeleteState(this);
-                return 0;
-            }
-            return this.GetLiege().GetCombatPower();
-        }
-    }
-    public override int GetArmyPower()
+    public int CalcArmyPower()
     {
         float size = regions.Count;
         float pop = population;
         float wealth = totalWealth;     
         float techSum = regions.Sum(r => r.tech.societyLevel);     
-
+        // Independent strength
         if (sovereignty == Sovereignty.INDEPENDENT)
         {
             foreach (State vassal in vassals)
@@ -506,8 +477,31 @@ public partial class State : Polity, ISaveable
                 }                
             }
         }
-        float basePower = (techSum + 1)/size * (wealth/(size * 10f));
+        float basePower = 1 + (techSum + 1)/size * (wealth/(size * 10f));
         return Mathf.FloorToInt(basePower);
+    }
+    public override int GetArmyPower()
+    {
+        int newArmyPower = CalcArmyPower(); 
+        Alliance alliance = this.GetAllianceOfType(AllianceType.ALLIANCE);
+
+        if (sovereignty == Sovereignty.INDEPENDENT && alliance != null)
+        {
+            return alliance.armyPower;
+        } 
+        if (sovereignty != Sovereignty.INDEPENDENT && sovereignty != Sovereignty.REBELLIOUS)
+        {
+            return this.GetLiege().armyPower;
+        }
+        if (sovereignty == Sovereignty.REBELLIOUS)
+        {
+            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
+            if (rebellion.attackerLeader != this)
+            {
+                return rebellion.attackerLeader.armyPower;
+            }
+        }      
+        return newArmyPower;
     }
     public override int GetManpower()
     {
@@ -525,7 +519,7 @@ public partial class State : Polity, ISaveable
                 desc += "an independent state";
                 break;
             default:
-                desc += $"a vassal of the {GenerateUrlText(StateDiplomacyManager.GetLiege(this), StateDiplomacyManager.GetLiege(this).name)}";
+                desc += $"a vassal of the {GenerateUrlText(DiplomacyUtility.GetLiege(this), DiplomacyUtility.GetLiege(this).name)}";
                 break;
         }
         desc += $" lead by {(leader == null ? "nobody" : GenerateUrlText(leader, leader.name))}. "

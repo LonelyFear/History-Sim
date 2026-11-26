@@ -91,7 +91,7 @@ public partial class War : NamedObject
         
         if (IsStateWarLead(state))
         {
-            SetVictor(GetOtherSide(state.wars[this]));
+            TrySetVictor(GetOtherSide(state.wars[this]));
         }
 
         // Removes from participants list
@@ -122,7 +122,7 @@ public partial class War : NamedObject
         {
             if (state.capitualated) continue;
             
-            power += state.GetCombatPower();
+            power += state.armyPower;
         }
         return power;
     }
@@ -164,11 +164,9 @@ public partial class War : NamedObject
     {
         return attackerLeader == state || defenderLeader == state;
     }
-    public void SetVictor(WarSide winner)
+    public void TrySetVictor(WarSide winner)
     {
-        if (victor == null){
-            victor = winner;
-        }
+        victor ??= winner;
     }
     public enum WarSide
     {

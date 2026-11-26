@@ -492,7 +492,7 @@ public partial class Region : PopObject, ISaveable
         if (!checks) return;
 
         long attackerPower;
-        attackerPower = owner.GetCombatPower();
+        attackerPower = owner.armyPower;
 
         if (Battle.CalcBattle(target, attackerPower, 4000))
         {
@@ -512,10 +512,7 @@ public partial class Region : PopObject, ISaveable
         State attacker = owner;
         State enemy = target.owner;
 
-        long attackerPower = attacker.GetCombatPower();
-        long defenderPower = enemy.GetCombatPower();
-
-        if (Battle.CalcBattle(target, attackerPower, defenderPower))
+        if (Battle.CalcBattle(target, attacker.armyPower, enemy.armyPower))
         {
             if (attacker.IsAlliedToState(target.claimant) && !attacker.enemies.Contains(target.claimant))
             {
@@ -524,29 +521,6 @@ public partial class Region : PopObject, ISaveable
             }
             attacker.AddRegion(target, false);
         }         
-    }
-    
-    public double GetStability()
-    {
-        double totalPoliticalPower = 0;
-        double totalHappiness = 0;
-        foreach (Pop pop in pops)
-        {
-            totalPoliticalPower += pop.politicalPower;
-            totalHappiness += pop.politicalPower * pop.happiness;
-        }
-        return totalHappiness / totalPoliticalPower;
-    }
-    public double GetLoyalty()
-    {
-        double totalPoliticalPower = 0;
-        double totalHappiness = 0;
-        foreach (Pop pop in pops)
-        {
-            totalPoliticalPower += pop.politicalPower;
-            totalHappiness += pop.politicalPower * pop.happiness;
-        }
-        return totalHappiness / totalPoliticalPower;
     }
     public void CalcBaseWealth()
     {

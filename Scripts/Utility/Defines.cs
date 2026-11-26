@@ -50,6 +50,10 @@ public static class Defines
 
     // States
     public const float RandomStateFormationChance = 0.001f;
+    public const float BaseCollapseChance = 0.01f;
+    public const float BaseDeletionChance = 0.1f;
+    public const float StabilityChangeChance = 0.01f;
+    public const float MinStableStability = 0.3f;
     
     // Cultures
     public const float MinCultureDifference = 0.1f;
@@ -60,4 +64,20 @@ public static class Defines
     // Trade
     public const int MaxTradeWeightDepth = 10;
     public const int MaxTradeRouteLength = 20;
+
+    // State AI
+    public enum StateStrength
+    {
+        DOMINANT,
+        STRONG,
+        EQUAL,
+        WEAK,
+        PATHETIC
+    }
+    public const float MaxWarOpinion = 0;
+    public const float BaseWarChance = 0.05f;
+    public const float WarChanceRelationsMultiplier = 0.2f;
+    public const float BasePeaceChance = 0.4f;
+    public const float PeaceChanceRelationsMultiplier = 0.2f;
+    public const float RelationUpdateChance = 0.25f;
 }

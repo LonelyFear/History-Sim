@@ -285,7 +285,7 @@ public static class ObjectManager
         };
         foreach (string trait in character.personality.Keys)
         {
-            character.personality[trait] = Utility.RandomRange(0, 1, simManager.rng);
+            character.personality[trait] = simManager.rng.NextSingle();
         }
         // Adds character to state and gives it role
         character.name = $"{character.firstName} {character.lastName}";

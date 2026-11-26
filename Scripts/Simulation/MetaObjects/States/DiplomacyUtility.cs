@@ -7,12 +7,8 @@ using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.Wars;
 
 namespace PixelHistory.Objects.States.Diplomacy;
-static class StateDiplomacyManager
+static class DiplomacyUtility
 { 
-    // Diplomacy
-    // Constants
-    //[IgnoreMember] const float threatAdjustmentRate = 0.001f; // Rate of threat adjustment for lerping threat
-
     // Wars
     public static void JoinObligateWars(this State state)
     {
@@ -69,20 +65,14 @@ static class StateDiplomacyManager
     // Relations
     public static void UpdateRelations(this State state)
     {
-        try
-        {
-            // All bordering or enemy states
-            List<State> states = [..state.borderingStates, ..state.enemies];
+        // All bordering or enemy states
+        List<State> states = [..state.borderingStates, ..state.borderingStates.SelectMany(border => border.borderingStates), ..state.enemies];
 
-            foreach (State target in states)
-            {
-                if (target == state || target == null || state.relations.ContainsKey(target)) continue;
-                ObjectManager.EstablishRelations(state, target);
-            }            
-        } catch (Exception e)
+        foreach (State target in states)
         {
-            GD.PushError(e);
-        }
+            if (target == state || target == null || state.relations.ContainsKey(target)) continue;
+            ObjectManager.EstablishRelations(state, target);
+        }            
     }
     // Check utilities
     public static War GetWarWithState(this State state, State target)

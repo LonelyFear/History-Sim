@@ -648,7 +648,15 @@ public class SimManager
         */
         UpdateDiplomacy();
         countedPerformanceInfo["Diplomacy Time"] += stopwatch.Elapsed.TotalMilliseconds;
+        stopwatch.Restart();
         // Updates
+        //  State Ai
+        foreach (var pair in statesIds)
+        {
+            State state = pair.Value;
+            StateAIManager.UpdateRelations(state);
+        }
+        countedPerformanceInfo["AI Time"] = stopwatch.Elapsed.TotalMilliseconds;
         stopwatch.Restart();
         // Counts State Stats
         Parallel.ForEach(partitioner, (state) =>

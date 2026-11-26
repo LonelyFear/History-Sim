@@ -2,7 +2,7 @@ using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public class DiplomaticRelations { 
     [Key(0)] public ulong id;
     [Key(1)] public float opinion = 0f;
@@ -12,9 +12,13 @@ public class DiplomaticRelations {
     [Key(5)] public ulong recipientId;
     [IgnoreMember] public State initiator;
     [IgnoreMember] public State recipient;
-
+    
+    [IgnoreMember] object relationLock = new();
     public void ChangeOpinion(float value)
     {
-        opinion = Mathf.Clamp(opinion + value, -1, 1);
+        lock (relationLock)
+        {
+            opinion = Mathf.Clamp(opinion + value, -1, 1);
+        }
     }
 }

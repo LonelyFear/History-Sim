@@ -93,7 +93,7 @@ Scripts/
    Alliance.cs
    Diplomacy/
     Relation.cs
-    StateDiplomacyManager.cs
+    DiplomacyUtility.cs
    State.cs
   Tech.cs
   TradeZone.cs

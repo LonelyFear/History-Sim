@@ -30,7 +30,6 @@ public partial class Character : NamedObject
         {"agression", 0.5f},
         {"leadership", 0.5f},
         {"ambition", 0.5f},
-        {"expansionism", 0.5f},
     };
     [Key(17)] public Gender gender = Gender.MALE;
 
@@ -143,48 +142,30 @@ public partial class Character : NamedObject
         // Personality
         string agressionString = GetPersonalityLevel("agression") switch
         {
-            TraitLevel.HIGH => "an hawkish stance on affairs",
-            TraitLevel.MEDIUM => "a neutral stance on affairs",
-            TraitLevel.LOW => "a passive stance on affairs",
-            _ => "an Arbitrary stance, making desicions on a whim"
+            TraitLevel.HIGH => "agressive",
+            TraitLevel.MEDIUM => "neutral",
+            TraitLevel.LOW => "passive",
+            _ => "arbatrary"
         };
-        desc += $"{pronoun.Capitalize()} {(dead ? "had" : "has")} {agressionString}, and ";
+        desc += $"{pronoun.Capitalize()} {(dead ? "was" : "is")} {agressionString}, ";
 
         string leadershipString = GetPersonalityLevel("leadership") switch
         {
-            TraitLevel.HIGH => $"a brilliant leader",
-            TraitLevel.MEDIUM => $"a capable leader",
-            TraitLevel.LOW => $"a foolish leader",
-            _ => "an unpredictable leader"
+            TraitLevel.HIGH => $"brilliant",
+            TraitLevel.MEDIUM => $"capable",
+            TraitLevel.LOW => $"foolish",
+            _ => "unpredictable"
         }; 
-        desc += $"{pronoun} {(dead ? "was known as" : "is known as")} {leadershipString}. ";
+        desc += $"{leadershipString}, and ";
 
         string ambitionString = GetPersonalityLevel("ambition") switch
         {
-            TraitLevel.HIGH => $"incredibly ambitious",
-            TraitLevel.MEDIUM => $"idk",
+            TraitLevel.HIGH => $"ambitious",
+            TraitLevel.MEDIUM => $"measured",
             TraitLevel.LOW => $"reserved",
-            _ => "idk"
+            _ => "a wildcard"
         };
-        if (GetPersonalityLevel("leadership") != TraitLevel.MEDIUM)
-        {
-            desc += $"{pronoun.Capitalize()} {(dead ? "was" : "is")} also {ambitionString} ";
-        }
-        string expansionistString = GetPersonalityLevel("expansionism") switch
-        {
-            TraitLevel.HIGH => $"{(dead ? "had" : "holds")} positive views of expansion.",
-            TraitLevel.MEDIUM => $"{(dead ? "had" : "holds")} neutral views of expansion.",
-            TraitLevel.LOW => $"{(dead ? "had" : "holds")} negative views of expansion.",
-            _ => "idk"
-        };
-        if (GetPersonalityLevel("leadership") != TraitLevel.MEDIUM)
-        {
-            desc += $"and {expansionistString}. ";
-        }
-        else
-        {
-            desc += $". ";
-        }
+        desc += $"{ambitionString}.";
         return desc;
     }
     
