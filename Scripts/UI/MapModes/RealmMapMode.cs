@@ -19,8 +19,8 @@ public class RealmMapMode : IMapMode
 
         if (region.pops.Count > 0)
         {
-            borderId = (1,1);
-            color = new Color(0.2f, 0.2f, 0.2f, 1);
+            //borderId = (1,1);
+            //color = new Color(0.2f, 0.2f, 0.2f, 1);
         }
         if (region.owner != null)
         {

@@ -130,6 +130,7 @@ public partial class Alliance : Polity
         countedCultures.Clear();
         countedProfessions.Clear();
         borderingStates.Clear();
+        adjacentStates.Clear();
     
         float countedWealth = 0;
         float countedBaseWealth = 0;
@@ -146,6 +147,8 @@ public partial class Alliance : Polity
             foreach (State border in state.borderingStates)
             {
                 // Extends our border with the state
+                adjacentStates.Add(border);
+
                 State[] statesToEvaluate = [border, border.GetLiege()];
                 foreach (State evaluatedState in statesToEvaluate)
                 {

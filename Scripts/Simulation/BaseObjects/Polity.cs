@@ -17,8 +17,8 @@ public abstract partial class Polity : PopObject
     [Key(18)] public int armyPower { get; set; }
     // Political
     [Key(19)] public int occupiedLand { get; set; }
-    [Key(21)] public HashSet<ulong> borderingStateIds { get; set; } = [];
     [IgnoreMember] public HashSet<State> borderingStates { get; set; } = [];
+    [IgnoreMember] public HashSet<State> adjacentStates { get; set; } = [];
     // Economy
     [Key(23)] public float totalWealth { get; set; }
     [Key(-1)] public float baseWealth { get; set; }
@@ -30,13 +30,11 @@ public abstract partial class Polity : PopObject
     {
         base.PrepareForSave();
         regionIds = [.. regions.Select(r => r.id)];
-        borderingStateIds = [.. borderingStates.Select(r => r.id)];
     }
     public override void LoadFromSave()
     {
         base.LoadFromSave();
         regions = [.. regionIds.Select(p => ObjectManager.GetRegion(p))];
-        borderingStates = [..borderingStateIds.Select(p => ObjectManager.GetState(p))];
     }
 
     public override void CountPopulation()
@@ -48,6 +46,7 @@ public abstract partial class Polity : PopObject
         countedProfessions.Clear();
 
         borderingStates.Clear();
+        adjacentStates.Clear();
     
         float countedWealth = 0;
         float countedBaseWealth = 0;
@@ -73,6 +72,8 @@ public abstract partial class Polity : PopObject
                     }
 
                     // Extends our border with the state
+                    adjacentStates.Add(border.owner);
+
                     State[] statesToEvaluate = [border.owner, border.owner.GetLiege()];
                     foreach (State state in statesToEvaluate)
                     {

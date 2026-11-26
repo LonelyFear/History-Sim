@@ -66,12 +66,20 @@ public static class StateAIManager
 
             float agression = state.leader == null ? 0.5f : state.leader.personality["agression"];
             float enemyAgression = enemyWarLead.leader == null ? 0.5f : enemyWarLead.leader.personality["agression"];
+            bool sharesBorder = false;
+            foreach (State enemy in war.GetEnemies(state))
+            {
+                if (state.adjacentStates.Contains(enemy))
+                {
+                    sharesBorder = true;
+                    break;
+                } 
+            }
             switch (war.warType) {
                 case WarType.CONQUEST:
                     // If both sides are too strong for eachother
                     bool unwillingToFight = agression > GetStrengthRatio(enemyWarLead, state) && enemyAgression > GetStrengthRatio(state, enemyWarLead);
-                    
-                    if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion || !state.borderingStates.Contains(enemyWarLead)) {
+                    if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion) {
                         // Surrender
                         if (unwillingToFight) potentialVictor = enemySide;
 
@@ -80,10 +88,12 @@ public static class StateAIManager
                         if (relations != null) warEndChance += relations.opinion * Defines.PeaceChanceRelationsMultiplier;
                     }
                     break;
-            }            
+            }        
+            if (!sharesBorder) warEndChance = 1f;    
         }
+        
 
-        if (rng.NextSingle() <= warEndChance)
+        if (rng.NextSingle() < warEndChance)
         {
             war.TrySetVictor(potentialVictor);
             EvaluateWarEnd(war);

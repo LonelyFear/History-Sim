@@ -49,8 +49,15 @@ public partial class PauseMenus : Control
         pauseMenuClose.Pressed += ClosePauseMenu;
         saveMenuClose.Pressed += ClosePauseMenu;
 
+        mainMenuButton.Pressed += CloseSimulation;
+
         timeManager.forcePause = true;
         playerCamera.controlEnabled = false;
+    }
+    public void CloseSimulation()
+    {
+        GetTree().ChangeSceneToPacked(GD.Load<PackedScene>("res://Scenes/main_menu.tscn"));
+        GetNode<Game>("/root/Game").QueueFree();  
     }
     public void ClosePauseMenu()
     {
