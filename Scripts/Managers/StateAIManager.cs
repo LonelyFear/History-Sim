@@ -71,7 +71,7 @@ public static class StateAIManager
                     // If both sides are too strong for eachother
                     bool unwillingToFight = agression > GetStrengthRatio(enemyWarLead, state) && enemyAgression > GetStrengthRatio(state, enemyWarLead);
                     
-                    if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion) {
+                    if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion || !state.borderingStates.Contains(enemyWarLead)) {
                         // Surrender
                         if (unwillingToFight) potentialVictor = enemySide;
 

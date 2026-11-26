@@ -70,12 +70,8 @@ public static class Utility
     }
     public static T PickRandom<T>(this IList<T> array, Random r = null)
     {
-        if (r == null)
-        {
-            r = rng;
-        }
-        int length = array.Count();
-        return array[r.Next(0, length)];
+        r ??= rng;
+        return array[r.Next(0, array.Count)];
     }
     public static float CalcWeightedAverage(params (float value, float weight)[] traits)
     {

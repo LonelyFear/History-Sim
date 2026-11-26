@@ -50,8 +50,8 @@ public static class Defines
 
     // States
     public const float RandomStateFormationChance = 0.001f;
-    public const float BaseCollapseChance = 0.01f;
-    public const float BaseDeletionChance = 0.1f;
+    public const float BaseCivilWarChance = 0.01f;
+    public const float BaseCollapseChance = 0.001f;
     public const float StabilityChangeChance = 0.01f;
     public const float MinStableStability = 0.3f;
     

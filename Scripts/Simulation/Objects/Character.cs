@@ -143,7 +143,7 @@ public partial class Character : NamedObject
         string agressionString = GetPersonalityLevel("agression") switch
         {
             TraitLevel.HIGH => "agressive",
-            TraitLevel.MEDIUM => "neutral",
+            TraitLevel.MEDIUM => "pragmatic",
             TraitLevel.LOW => "passive",
             _ => "arbatrary"
         };

@@ -256,35 +256,34 @@ public partial class State : Polity, ISaveable
         // Die if our capital isnt ours
         if (capital.claimant != this) return true;
 
-        if (stability < Defines.MinStableStability && rng.NextSingle() < collapseChanceCurve.Sample(stability) * Defines.BaseCollapseChance)
+        ongoingRebellion = DiplomacyUtility.InWarOfType(this, WarType.CIVIL_WAR) || DiplomacyUtility.InWarOfType(this, WarType.REVOLT);
+
+        // Dont die if we are too stable or fighting in a rebellion
+        if (stability > Defines.MinStableStability || ongoingRebellion) return false;
+
+        float civilWarChance = collapseChanceCurve.Sample(stability) * Defines.BaseCivilWarChance;
+        float collapseChance = collapseChanceCurve.Sample(stability) * Defines.BaseCollapseChance;
+        List<State> potentialRebels = GetRebelliousVassals();
+
+        if (potentialRebels.Count == 0 && rng.NextSingle() < collapseChance) return true;
+
+        if (potentialRebels.Count > 0 && rng.NextSingle() < civilWarChance)
         {
-            List<State> potentialRebels = GetRebelliousVassals();
-            ongoingRebellion = DiplomacyUtility.InWarOfType(this, WarType.CIVIL_WAR) || DiplomacyUtility.InWarOfType(this, WarType.REVOLT);
-            if (!ongoingRebellion)
+            // Starts a civil war
+            State leadRebel = potentialRebels.PickRandom();
+            leadRebel.LeaveAllWars();
+            leadRebel.sovereignty = Sovereignty.REBELLIOUS;
+            War civilWar = ObjectManager.StartWar(WarType.CIVIL_WAR, leadRebel, this);
+
+            foreach (State rebel in potentialRebels)
             {
-                if (potentialRebels.Count > 0)
-                {
-                    // Starts a civil war
-                    State leadRebel = potentialRebels[0];
-                    leadRebel.LeaveAllWars();
-                    leadRebel.sovereignty = Sovereignty.REBELLIOUS;
-                    War civilWar = ObjectManager.StartWar(WarType.CIVIL_WAR, leadRebel, this);
+                if (rebel == leadRebel) continue;
 
-                    foreach (State rebel in potentialRebels)
-                    {
-                        if (rebel == leadRebel) continue;
-
-                        rebel.LeaveAllWars();
-                        rebel.sovereignty = Sovereignty.REBELLIOUS;
-                        civilWar.AddParticipant(rebel, War.WarSide.AGRESSOR);
-                    }
-                    _ = new DeclareWarEvent(leadRebel, this, civilWar);
-                } 
-                else if (rng.NextSingle() < Defines.BaseDeletionChance)
-                {
-                    return true;
-                }                 
+                rebel.LeaveAllWars();
+                rebel.sovereignty = Sovereignty.REBELLIOUS;
+                civilWar.AddParticipant(rebel, War.WarSide.AGRESSOR);
             }
+            _ = new DeclareWarEvent(leadRebel, this, civilWar);
         }
         return false;
     }
@@ -491,7 +490,7 @@ public partial class State : Polity, ISaveable
         } 
         if (sovereignty != Sovereignty.INDEPENDENT && sovereignty != Sovereignty.REBELLIOUS)
         {
-            return this.GetLiege().armyPower;
+            return this.GetOverlord().armyPower;
         }
         if (sovereignty == Sovereignty.REBELLIOUS)
         {
