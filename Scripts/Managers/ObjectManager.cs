@@ -14,15 +14,8 @@ public static class ObjectManager
     
     public static Region GetRegion(ulong? id)
     {
-        try
-        {
-            return simManager.regionIds[(ulong)id];
-        }
-        catch
-        {
-            //GD.PushWarning(e);
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.regionIds.TryGetValue((ulong)id, out Region value) ? value : null;
     }
     public static Region GetRegion(int x, int y)
     {
@@ -37,27 +30,13 @@ public static class ObjectManager
     }
     public static TradeZone GetTradeZone(ulong? id)
     {
-        try
-        {
-            return simManager.tradeZoneIds[(ulong)id];
-        }
-        catch
-        {
-            //GD.PushWarning(e);
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.tradeZoneIds.TryGetValue((ulong)id, out TradeZone value) ? value : null;
     }
     public static War GetWar(ulong? id)
     {
-        try
-        {
-            return simManager.warIds[(ulong)id];
-        }
-        catch
-        {
-            //GD.PushWarning(e);
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.warIds.TryGetValue((ulong)id, out War value) ? value : null;
     }
     public static Region CreateRegion(int x, int y)
     {
@@ -123,15 +102,8 @@ public static class ObjectManager
     }
     public static Pop GetPop(ulong? id)
     {
-        try
-        {
-            return simManager.popsIds[(ulong)id];
-        }
-        catch
-        {
-            //GD.PushWarning(e);
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.popsIds.TryGetValue((ulong)id, out Pop value) ? value : null;
     }
     public static Culture CreateCulture(Color color)
     {
@@ -155,12 +127,8 @@ public static class ObjectManager
     }
     public static Culture GetCulture(ulong? id)
     {
-        try {
-            return simManager.cultureIds[(ulong)id];
-        } catch {
-            //GD.PushWarning(e);
-            return null;
-        }        
+        if (id == null) return null;
+        return simManager.cultureIds.TryGetValue((ulong)id, out Culture value) ? value : null;
     }
     public static void CreateState(Region region)
     {
@@ -182,9 +150,10 @@ public static class ObjectManager
                 {
                     id = GetId(),
                     baseName = name,
-                    color = new Color(r, g, b),
+                    color = Utility.MultiColourLerp([new Color(r, g, b), region.largestCulture.color], 0.3f),
                     capital = region,
                     tickCreated = timeManager.ticks,
+                    tickIndependent = timeManager.ticks
                 };
                 state.name = NameGenerator.GetStateName(state);
                 state.AddRegion(region, true);
@@ -234,44 +203,19 @@ public static class ObjectManager
     }
     public static State GetState(ulong? id)
     {
-        if (id == null)
-        {
-            return null;
-        }
-        try {
-            return simManager.statesIds[(ulong)id];
-        } catch {
-            if (simManager.deletedStateIds.Contains((ulong)id))
-            {
-                GD.PushError("Deleted state still referenced!");
-            }
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.statesIds.TryGetValue((ulong)id, out State value) ? value : null;
     }
     public static Character GetCharacter(ulong? id)
     {
-        if (id == null)
-        {
-            return null;
-        }
-        else
-        {
-            if (simManager.characterIds.ContainsKey((ulong)id))
-            {
-                return simManager.characterIds[(ulong)id];
-            }
-            return null;
-        }
+        if (id == null) return null;
+        return simManager.characterIds.TryGetValue((ulong)id, out Character value) ? value : null;
     }
     public static Character GetCharacter(ulong id)
     {
-        if (simManager.characterIds.ContainsKey(id))
-        {
-            return simManager.characterIds[id];
-        }
-        return null;
+        return simManager.characterIds.TryGetValue(id, out Character value) ? value : null;
     }
-    public static Character CreateCharacter(string firstName, string lastName, uint age, State state, CharacterRole role)
+    public static Character CreateCharacter(string firstName, string lastName, int age, State state, CharacterRole role)
     {
         Character character = new Character()
         {
@@ -326,6 +270,7 @@ public static class ObjectManager
             type = type,
             exclusive = exclusive
         };
+        if (type == AllianceType.REALM) alliance.tickCreated = founder.tickIndependent;
 
         alliance.SetLeader(founder);
         alliance.AddMember(founder);
@@ -344,15 +289,8 @@ public static class ObjectManager
     }
     public static Alliance GetAlliance(ulong? id)
     {
-        try
-        {
-            return simManager.allianceIds[(ulong)id];
-        }
-        catch
-        {
-            //GD.PushWarning(e);
-            return null;
-        }    
+        if (id == null) return null;
+        return simManager.allianceIds.TryGetValue((ulong)id, out Alliance value) ? value : null;
     }
     public static void EstablishRelations(State initiator, State target)
     {
@@ -455,6 +393,38 @@ public static class ObjectManager
         }
         simManager.oceanIds.Add(ocean.id, ocean);
         return ocean;
+    }
+    public static Ocean GetOcean(ulong? id)
+    {
+        if (id == null)
+        {
+            return null;
+        }
+        return simManager.oceanIds.TryGetValue((ulong)id, out Ocean value) ? value : null;
+    }
+    public static SeaZone CreateSeaZone(Region center)
+    {
+        float r = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
+        float g = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
+        float b = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
+        SeaZone seaZone = new SeaZone()
+        {
+            id = GetId(),
+            color = new Color(r, g, b),
+            center = center
+        };
+        center.seaZone = seaZone;
+        seaZone.regions.Add(center);
+        simManager.seaZoneIds.Add(seaZone.id, seaZone);
+        return seaZone;
+    }
+    public static SeaZone GetSeaZone(ulong? id)
+    {
+        if (id == null)
+        {
+            return null;
+        }
+        return simManager.seaZoneIds.TryGetValue((ulong)id, out SeaZone value) ? value : null;
     }
     static ulong GetId()
     {

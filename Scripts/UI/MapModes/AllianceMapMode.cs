@@ -48,7 +48,7 @@ public class AllianceMapMode : IMapMode
         {
             Alliance selectedAlliance = IMapMode.selectionManager.GetSelectedAlliance(AllianceType.ALLIANCE);
             
-            if (region.owner != null)
+            if (region.owner != null && !IMapMode.selectionManager.focusRegions)
             {
                 // Darkens unrelated alliances
                 if ((selectedAlliance == null && IMapMode.selectionManager.GetSelectedPolity() != region.owner.GetPolity()) || alliance != selectedAlliance)

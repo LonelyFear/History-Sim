@@ -9,8 +9,8 @@ using FileAccess = Godot.FileAccess;
 public class HeightmapGenerator
 {
     float[,] heightmap;
-    int gridSizeX = 10;
-    int gridSizeY = 10;
+    const int gridSizeX = 10;
+    const int gridSizeY = 10;
     int ppcx;
     int ppcy;
     HeightmapCell[,] tiles;

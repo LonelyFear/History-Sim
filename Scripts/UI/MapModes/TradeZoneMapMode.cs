@@ -29,7 +29,7 @@ public class TradeZoneMapMode : IMapMode
         if (IMapMode.selectionManager.IsRegionSelected())
         {
             TradeZone selectedTradeZone = IMapMode.selectionManager.GetSelectedTradeZone();
-            if (selectedTradeZone != null && region.tradeZone != null)
+            if (selectedTradeZone != null && region.tradeZone != null && !IMapMode.selectionManager.focusRegions)
             {
                 // Darkens unrelated states
                 if (region.tradeZone != selectedTradeZone)

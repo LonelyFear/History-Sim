@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading.Tasks;
 
 [GlobalClass]
 public partial class EncyclopediaManager : CanvasLayer
@@ -51,10 +52,15 @@ public partial class EncyclopediaManager : CanvasLayer
 		playerCamera.controlEnabled = false;
 		gameUi.forceHide = true;
 		timeManager.forcePause = true;
+		InitTabs();
+	}
+	async void InitTabs()
+	{
+		await timeManager.tickTask;
 		foreach (BaseEncyclopediaTab tab in infoTabs.Values)
-        {
-            tab.InitTab();
-        }
+		{
+			tab.InitTab();
+		}		
 	}
 	public void CloseEncyclopedia()
 	{
@@ -142,8 +148,8 @@ public partial class EncyclopediaManager : CanvasLayer
 			return;
 		}
 		Control infoTab = infoTabs[id];
-		encyclopediaMenu.CurrentTab -= 1;
 		encyclopediaMenu.CloseTab(infoTab);
+		//encyclopediaMenu.CurrentTab = Mathf.Max(encyclopediaMenu.CurrentTab - 1, 0);
 		infoTabs.Remove(id);
     }
 	public void OnObjectDeleted(ulong id)

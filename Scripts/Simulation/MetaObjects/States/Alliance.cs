@@ -163,7 +163,7 @@ public partial class Alliance : Polity
         
         // Updates values
         occupiedLand = occRegions;
-        
+        pops = [..memberStates.SelectMany(s => s.pops)];
         totalWealth = countedWealth;
         baseWealth = countedBaseWealth;
     

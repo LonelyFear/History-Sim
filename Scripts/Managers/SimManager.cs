@@ -32,7 +32,7 @@ public class SimManager
 
     // Config
     public string worldName = "";
-    public uint tick;
+    public int tick;
 
     // Population
     public long worldPopulation { get; set; } = 0;
@@ -66,6 +66,7 @@ public class SimManager
     [IgnoreMember] public Dictionary<ulong, Alliance> allianceIds { get; set; } = [];
     [IgnoreMember] public ConcurrentDictionary<ulong, War> warIds { get; set; } = [];
     [IgnoreMember] public Dictionary<ulong, Ocean> oceanIds { get; set; } = [];
+    [IgnoreMember] public Dictionary<ulong, SeaZone> seaZoneIds { get; set; } = [];
     [IgnoreMember] public Dictionary<ulong, DiplomaticRelations> relationIds { get; set; } = [];
 
     [IgnoreMember] public ConcurrentDictionary<ulong, HistoricalEvent> historicalEventIds = [];
@@ -163,6 +164,9 @@ public class SimManager
         FileAccess oceansSave = FileAccess.Open($"{path}/oceans.pxsave", FileAccess.ModeFlags.Write);
         oceansSave.StoreBuffer(MessagePackSerializer.Serialize(oceanIds, options));
 
+        FileAccess seaZone = FileAccess.Open($"{path}/seaZones.pxsave", FileAccess.ModeFlags.Write);
+        seaZone.StoreBuffer(MessagePackSerializer.Serialize(seaZoneIds, options));
+
         FileAccess eventsSave = FileAccess.Open($"{path}/events.pxsave", FileAccess.ModeFlags.Write);
         eventsSave.StoreBuffer(MessagePackSerializer.Serialize(historicalEventIds, options));
 
@@ -194,6 +198,7 @@ public class SimManager
         sim.characterIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, Character>>(FileAccess.GetFileAsBytes($"{path}/characters.pxsave"), options);
         sim.warIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, War>>(FileAccess.GetFileAsBytes($"{path}/wars.pxsave"), options);
         sim.oceanIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Ocean>>(FileAccess.GetFileAsBytes($"{path}/oceans.pxsave"), options);
+        sim.seaZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, SeaZone>>(FileAccess.GetFileAsBytes($"{path}/seaZones.pxsave"), options);
         sim.relationIds = MessagePackSerializer.Deserialize<Dictionary<ulong, DiplomaticRelations>>(FileAccess.GetFileAsBytes($"{path}/diplomacy.pxsave"), options);
         sim.historicalEventIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, HistoricalEvent>>(FileAccess.GetFileAsBytes($"{path}/events.pxsave"), options);
         sim.simLoadedFromSave = true;
@@ -286,6 +291,8 @@ public class SimManager
 
         SaveManager.sim = this;
         SaveManager.world = worldGenerator;
+
+        DiplomaticRelations.timeManager = timeManager;
     }
     public void AssignRandom()
     {
@@ -537,12 +544,23 @@ public class SimManager
 
                 if (region.owner != null && !region.conquered)
                 {
-                    Region borderToActOn = region.directBorderRegions.PickRandom(rng);
+                    int checks = 10;
+                    
                     if (region.frontier)
                     {
-                        region.NeutralConquest(borderToActOn);
+                        Region target = region.borderingRegions.PickRandom(rng);
+                        while (target.owner != null && checks > 0)
+                        {
+                            target = region.borderingRegions.PickRandom(rng);
+                            checks--;
+                        } 
+                        region.NeutralConquest(target);
                     }
-                    region.MilitaryConquest(borderToActOn);   
+                    if (region.border)
+                    {
+                        Region target = region.directBorderRegions.PickRandom(rng);
+                        region.MilitaryConquest(target);
+                    }
                 }  
                 countedPerformanceInfo["Conquest Time"] += stopwatch.Elapsed.TotalMilliseconds;  
                 // Increments
@@ -590,6 +608,7 @@ public class SimManager
         countedPerformanceInfo["Stats Time"] = 0;
 
         Stopwatch stopwatch = Stopwatch.StartNew();
+        var partitioner = Partitioner.Create(statesIds.Values); 
         foreach (var pair in statesIds.ToArray())
         {
             
@@ -639,14 +658,7 @@ public class SimManager
             stopwatch.Restart();                                   
         }
         stopwatch.Restart(); 
-        var partitioner = Partitioner.Create(statesIds.Values); 
-        /*
-        Parallel.ForEach(partitioner, (state) =>
-        {
-               
-        });
-        */
-        UpdateDiplomacy();
+        //UpdateDiplomacy();
         countedPerformanceInfo["Diplomacy Time"] += stopwatch.Elapsed.TotalMilliseconds;
         stopwatch.Restart();
         // Updates
@@ -690,15 +702,6 @@ public class SimManager
                 continue;
             }
         }       
-    }
-    public void UpdateDiplomacy()
-    {
-        Partitioner<DiplomaticRelations> partitioner = Partitioner.Create(relationIds.Values);
-        Parallel.ForEach(partitioner, relation =>
-        {
-            if (relation.truce > 0) relation.truce--;
-            State state = rng.NextSingle() < 0.5f ? relation.initiator : relation.recipient;
-        });
     }
     public void UpdateAlliances()
     {

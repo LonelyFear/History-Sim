@@ -144,7 +144,7 @@ public partial class Character : NamedObject
         {
             TraitLevel.HIGH => "agressive",
             TraitLevel.MEDIUM => "pragmatic",
-            TraitLevel.LOW => "passive",
+            TraitLevel.LOW => "diplomatic",
             _ => "arbatrary"
         };
         desc += $"{pronoun.Capitalize()} {(dead ? "was" : "is")} {agressionString}, ";
@@ -153,7 +153,7 @@ public partial class Character : NamedObject
         {
             TraitLevel.HIGH => $"brilliant",
             TraitLevel.MEDIUM => $"capable",
-            TraitLevel.LOW => $"foolish",
+            TraitLevel.LOW => $"incompetent",
             _ => "unpredictable"
         }; 
         desc += $"{leadershipString}, and ";
@@ -162,7 +162,7 @@ public partial class Character : NamedObject
         {
             TraitLevel.HIGH => $"ambitious",
             TraitLevel.MEDIUM => $"measured",
-            TraitLevel.LOW => $"reserved",
+            TraitLevel.LOW => $"loyal",
             _ => "a wildcard"
         };
         desc += $"{ambitionString}.";

@@ -152,7 +152,7 @@ text = "Founded: Month 3 of 997"
 layout_mode = 2
 theme = ExtResource("2_jwx38")
 theme_override_font_sizes/font_size = 25
-text = "Age: 999 years, 6 months"
+text = "Age: 999 years, 9 months"
 
 [node name="StrengthLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer/VBoxContainer/DemographicsBox" unique_id=1093150684]
 layout_mode = 2

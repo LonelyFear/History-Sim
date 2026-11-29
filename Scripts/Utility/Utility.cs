@@ -23,10 +23,7 @@ public static class Utility
     }
     public static void Shuffle<T>(this IList<T> list, Random r = null)
     {
-        if (r == null)
-        {
-            r = rng;
-        }
+        r ??= rng;
         int n = list.Count;
         while (n > 1)
         {

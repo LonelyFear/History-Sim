@@ -1,17 +1,19 @@
+using System;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 
 [MessagePackObject(AllowPrivate = true)]
-public class DiplomaticRelations { 
+public partial class DiplomaticRelations { 
     [Key(0)] public ulong id;
     [Key(1)] public float opinion = 0f;
-    [Key(2)] public uint truce = 0;
+    [Key(2)] int truceEnd = 0;
     [Key(3)] public bool rival = false;  
     [Key(4)] public ulong initiatorId;
     [Key(5)] public ulong recipientId;
     [IgnoreMember] public State initiator;
     [IgnoreMember] public State recipient;
+    [IgnoreMember] public static TimeManager timeManager;
     
     [IgnoreMember] object relationLock = new();
     public void ChangeOpinion(float value)
@@ -20,5 +22,14 @@ public class DiplomaticRelations {
         {
             opinion = Mathf.Clamp(opinion + value, -1, 1);
         }
+    }
+    public int GetTruce()
+    {
+        int timeRemaining = truceEnd - timeManager.ticks;
+        return TimeManager.GetYear(timeRemaining);
+    }
+    public void SetTruce(int ticksLength)
+    {
+        truceEnd = timeManager.ticks + ticksLength;
     }
 }

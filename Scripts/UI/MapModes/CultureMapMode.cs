@@ -29,14 +29,25 @@ public class CultureMapMode : IMapMode
         if (IMapMode.selectionManager.IsRegionSelected())
         {
             Culture culture = IMapMode.selectionManager.GetSelectedCulture();
-            if (region.cultures.TryGetValue(culture, out long population) && population > 0 && region.largestCulture != culture && region.habitable)
+            
+            if (!IMapMode.selectionManager.focusRegions)
             {
-                color = culture.color;
-                color = (color * 0.8f) + (new Color(0, 0, 0) * 0.2f);
-            }
-            else if (region.largestCulture != culture || !region.habitable)
+                if (region.cultures.TryGetValue(culture, out long population) && population > 0 && region.largestCulture != culture && region.habitable)
+                {
+                    color = culture.color;
+                    color = (color * 0.8f) + (new Color(0, 0, 0) * 0.2f);
+                }
+                else if (region.largestCulture != culture || !region.habitable)
+                {
+                    color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
+                }                
+            } 
+            else
             {
-                color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
+                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                {
+                    color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
+                }                        
             }
         }       
 

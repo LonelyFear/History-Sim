@@ -5,6 +5,7 @@ using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Diplomacy;
 using PixelHistory.Objects.Wars;
+using System.Runtime.InteropServices;
 
 namespace PixelHistory.Objects.States.Base;
 [MessagePackObject(AllowPrivate = true)]
@@ -51,7 +52,7 @@ public partial class State : Polity, ISaveable
     [IgnoreMember] public HashSet<State> enemies = [];
     [Key(57)] public HashSet<ulong?> claimIds = [];
     [Key(59)] public bool ongoingRebellion = false;
-    [Key(61)] public int size = 0;
+    [Key(61)] public int tickIndependent = 0;
     [IgnoreMember] public HashSet<Region> claims = [];
     [IgnoreMember] public State occupier {get
         {
@@ -122,6 +123,7 @@ public partial class State : Polity, ISaveable
             _capital = value;
         } 
     }
+    [IgnoreMember] public bool declaredWar = false;
 
     public override void PrepareForSave()
     {
@@ -265,7 +267,8 @@ public partial class State : Polity, ISaveable
         float collapseChance = collapseChanceCurve.Sample(stability) * Defines.BaseCollapseChance;
         List<State> potentialRebels = GetRebelliousVassals();
 
-        if (potentialRebels.Count == 0 && rng.NextSingle() < collapseChance) return true;
+        bool canDestroyVassal = sovereignty == Sovereignty.INDEPENDENT || rng.NextSingle() < 0.25f;
+        if (potentialRebels.Count == 0 && rng.NextSingle() < collapseChance && canDestroyVassal) return true;
 
         if (potentialRebels.Count > 0 && rng.NextSingle() < civilWarChance)
         {
@@ -317,11 +320,13 @@ public partial class State : Polity, ISaveable
     public List<State> GetRebelliousVassals()
     {
         List<State> rebels = [];
+        float rebellionStrength = 0;
         foreach (State vassal in vassals)
         {
-            if (relations[vassal].opinion < 0)
+            if (rebellionStrength/armyPower < 0.6 || vassal.relations[this].opinion < 0)
             {
                 rebels.Add(vassal);
+                rebellionStrength += vassal.CalcArmyPower();                
             }
         }
         return rebels;
@@ -407,11 +412,6 @@ public partial class State : Polity, ISaveable
         if (includeClaim) AddClaim(region);
 
         regions.Add(region);
-
-        foreach (Pop pop in region.pops)
-        {
-            pops.Add(pop);
-        }
         region.conquered = true;
     }
     public void RemoveRegion(Region region)
@@ -419,12 +419,6 @@ public partial class State : Polity, ISaveable
         if (region == null || !regions.Remove(region)) return;
 
         region.owner = null;
-        //if (region.claimant != this) region.claimant?.AddRegion(region, true);
-
-        foreach (Pop pop in region.pops)
-        {
-            pops.Remove(pop);
-        }
         region.conquered = true;
     }
     public void AddClaim(Region region)
@@ -435,6 +429,7 @@ public partial class State : Polity, ISaveable
     }
     public void RemoveClaim(Region region)
     {
+        if (region.owner == this) return;
         region.claimant = region.owner;
         claims.Remove(region);
     }
@@ -506,8 +501,9 @@ public partial class State : Polity, ISaveable
     {
         return (int)(workforce * 0.05f);
     }
-    public int GetMaxVassals() {
-        return 5;
+    public int GetSovereignAge()
+    {
+        return timeManager.ticks - tickIndependent;
     }
     public override string GenerateDescription()
     {

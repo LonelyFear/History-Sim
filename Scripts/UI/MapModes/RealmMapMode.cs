@@ -19,8 +19,8 @@ public class RealmMapMode : IMapMode
 
         if (region.pops.Count > 0)
         {
-            //borderId = (1,1);
-            //color = new Color(0.2f, 0.2f, 0.2f, 1);
+            borderId = (1,1);
+            color = new Color(0.2f, 0.2f, 0.2f, 1);
         }
         if (region.owner != null)
         {
@@ -36,7 +36,7 @@ public class RealmMapMode : IMapMode
         if (IMapMode.selectionManager.IsRegionSelected())
         {
             State selectedState = IMapMode.selectionManager.GetSelectedState();
-            if (selectedState != null && region.owner != null)
+            if (selectedState != null && region.owner != null && !IMapMode.selectionManager.focusRegions)
             {
                 // Darkens unrelated states
                 if (region.owner != null && region.owner.GetOverlord() != selectedState.GetOverlord())

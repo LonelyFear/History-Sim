@@ -104,7 +104,7 @@ public partial class War : NamedObject
         {
             foreach (Region region in state.regions)
             {
-                if (!state.IsEnemyWithState(region.owner))
+                if (!state.IsEnemyWithState(region.claimant))
                 {
                     region.owner.AddClaim(region);
                 }

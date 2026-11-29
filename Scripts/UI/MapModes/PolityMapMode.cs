@@ -34,7 +34,7 @@ public class PolityMapMode : IMapMode
         if (IMapMode.selectionManager.IsRegionSelected())
         {
             State selectedState = IMapMode.selectionManager.GetSelectedState();
-            if (selectedState != null && region.owner != null)
+            if (selectedState != null && region.owner != null && !IMapMode.selectionManager.focusRegions)
             {
                 // Darkens unrelated states
                 if (region.owner != selectedState)

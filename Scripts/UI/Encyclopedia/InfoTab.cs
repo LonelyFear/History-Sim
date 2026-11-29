@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -67,13 +68,29 @@ public partial class InfoTab : BaseEncyclopediaTab
 			case PopObject:
 				PopObject popObject = loadedObj as PopObject;
 				statsText += $"Population: {popObject.population:#,##0}\n";
-				if (popObject is Polity polity)
+				float farmers = 0;
+				float merchants = 0;
+				float aristocrats = 0;
+				float farmerMultiplier = 10f;
+				List<Region> regionsCalculated = [];
+				if (popObject is Region r) regionsCalculated = [r];
+				if (popObject is Polity p) regionsCalculated = [..p.regions];
+				
+				foreach (Region region in regionsCalculated)
 				{
-					float farmerMultiplier = 10f;
-					float wealthFactor = (farmerMultiplier * polity.baseWealth) + polity.totalWealth;
-					float baseWealthProportion = Mathf.Clamp(farmerMultiplier * polity.baseWealth / wealthFactor, 0, 1);
-					statsText += $"Farmers: {polity.population * baseWealthProportion:#,##0} - ({baseWealthProportion:0.#%})\n";
-					statsText += $"Merchants: {polity.population * (1f - baseWealthProportion):#,##0} - ({1f - baseWealthProportion:0.#%})\n";				
+					float farmerWeight = farmerMultiplier * region.baseWealth;
+					float merchantWeight = region.tradeIncome;
+					float aristocratWeight = region.taxIncome;
+					float totalWeight = farmerWeight + merchantWeight + aristocratWeight;
+					farmers += farmerWeight/totalWeight * region.population;
+					merchants += merchantWeight/totalWeight * region.population;
+					aristocrats += aristocratWeight/totalWeight * region.population;
+				}
+				if (regionsCalculated.Count > 0)
+				{
+					statsText += $"Farmers: {farmers:#,##0} - ({farmers/popObject.population:0.#%})\n";
+					statsText += $"Merchants: {merchants:#,##0} - ({merchants/popObject.population:0.#%})\n";
+					statsText += $"Aristocrats: {aristocrats:#,##0} - ({aristocrats/popObject.population:0.#%})\n";					
 				}
 				break;
 		}

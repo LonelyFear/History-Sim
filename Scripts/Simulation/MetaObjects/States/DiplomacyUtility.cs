@@ -113,7 +113,7 @@ static class DiplomacyUtility
     {
         DiplomaticRelations relations = state.relations[target];
         bool bothIndependent = state.sovereignty == Sovereignty.INDEPENDENT && target.sovereignty == Sovereignty.INDEPENDENT;
-        bool noTruce = relations.truce < 1;
+        bool noTruce = relations.GetTruce() < 1;
         bool fightingTogether = false;
 
         foreach (var pair in state.wars)
@@ -126,7 +126,7 @@ static class DiplomacyUtility
             }
         }
 
-        return bothIndependent && noTruce && !fightingTogether && relations.opinion < -0.2f && !state.IsAlliedToState(target) && !state.IsEnemyWithState(target) && state.borderingStates.Contains(target);
+        return bothIndependent && noTruce && !fightingTogether && !state.IsAlliedToState(target) && !state.IsEnemyWithState(target) && state.borderingStates.Contains(target);
     }
     public static bool IsEnemyWithState(this State state, State otherState)
     {
@@ -211,13 +211,8 @@ static class DiplomacyUtility
         state.vassals.Add(vassal);
 
         // Returns Territory
-        foreach (Region claim in vassal.claims)
-        {
-            if (claim.owner.GetOverlord() == state)
-            {
-                vassal.AddRegion(claim, true);
-            }
-        }
+        vassal.RemoveOccupation();
+        
         // Forces vassal to leave wars
         vassal.LeaveAllWars();
         
@@ -229,6 +224,8 @@ static class DiplomacyUtility
 
         // Removes vassal from alliance
         vassal.GetAllianceOfType(AllianceType.ALLIANCE)?.RemoveMember(vassal);
+        vassal.tickIndependent = ObjectManager.timeManager.ticks;
+        if (!vassal.relations.ContainsKey(state)) ObjectManager.EstablishRelations(vassal, state);
     }
     public static void RemoveVassal(this State state, State vassal)
     {
@@ -238,6 +235,7 @@ static class DiplomacyUtility
         vassal.liegeId = null;
 
         state.UpdateRealm();
+        vassal.tickIndependent = ObjectManager.timeManager.ticks;
     }
     public static void RemoveAllVassals(this State state)
     {

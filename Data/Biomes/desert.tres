@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_5ip1w")
 name = "Desert"
-maxMoisture = 300
+maxMoisture = 200
 maxTemperature = 35.0
 minTemperature = 5.0
 navigability = 0.5

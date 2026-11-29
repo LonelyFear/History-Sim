@@ -19,6 +19,7 @@ public partial class SelectionManager : Node
 	public Region hoveredRegion {get; private set;}
 	Region selectedRegion = null;
 	public bool selectionEnabled = false;
+	public bool focusRegions = false;
 
     public override void _Ready()
     {

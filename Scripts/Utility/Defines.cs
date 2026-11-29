@@ -36,7 +36,7 @@ public static class Defines
     // Wars
     public const int TruceLengthYears = 10;
     public const float CivilWarStabilityGain = 0.3f;
-    public const int MinVassalizationSize = 3;
+    public const int MinVassalizationSize = 2;
 
     // Tech
     public const float RedTechSeedChance = 0.008f;
@@ -46,7 +46,7 @@ public static class Defines
     public const float RedTechSpreadChance = 0.005f;
     public const float IndTechSpreadChance = 0.005f;
     public const float BlueTechSpreadChance = 0.0005f;
-    public const float IndTechBonus = 0.005f;
+    public const float IndTechBonus = 0.05f;
 
     // States
     public const float RandomStateFormationChance = 0.001f;
@@ -75,9 +75,9 @@ public static class Defines
         PATHETIC
     }
     public const float MaxWarOpinion = 0;
-    public const float BaseWarChance = 0.05f;
+    public const float BaseWarChance = 0.1f;
     public const float WarChanceRelationsMultiplier = 0.2f;
     public const float BasePeaceChance = 0.4f;
     public const float PeaceChanceRelationsMultiplier = 0.2f;
-    public const float RelationUpdateChance = 0.25f;
+    public const float RelationUpdateChance = 0.5f;
 }

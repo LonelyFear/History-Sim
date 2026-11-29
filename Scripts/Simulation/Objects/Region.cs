@@ -36,9 +36,6 @@ public partial class Region : PopObject, ISaveable
     [Key(34)] public ulong? tradeLinkId { get; set; }
     [Key(35)] public bool tradedUp { get; set; }
 
-    // Oceans
-    [IgnoreMember] public Ocean ocean = null;
-
     [IgnoreMember] public float navigability;
     [IgnoreMember] public float avgTemperature;
     [IgnoreMember] public float[] avgMonthlyTemps = new float[12];
@@ -52,6 +49,9 @@ public partial class Region : PopObject, ISaveable
     [Key(38)] public ulong? claimantId { get; set; }
     [Key(39)] public ulong? ownerId { get; set; }
     [Key(50)] public ulong? corePopId { get; set; }
+    [Key(51)] public ulong? oceanId { get; set; }
+    [Key(52)] public ulong? seaZoneId { get; set; }
+
     [Key(46)] public Dictionary<string, float> naturalResources = [];
 
     // Demographics
@@ -135,6 +135,34 @@ public partial class Region : PopObject, ISaveable
         {
             corePopId = value?.id;
             _corePop = value;
+        } 
+    } 
+    [IgnoreMember] Ocean _ocean;
+    [IgnoreMember] public Ocean ocean { 
+        get
+        {
+            if (_ocean == null && oceanId != null) 
+                _ocean = ObjectManager.GetOcean(oceanId);
+            return _ocean;
+        } 
+        set
+        {
+            oceanId = value?.id;
+            _ocean = value;
+        } 
+    } 
+    [IgnoreMember] SeaZone _seaZone;
+    [IgnoreMember] public SeaZone seaZone { 
+        get
+        {
+            if (_seaZone == null && seaZoneId != null) 
+                _seaZone = ObjectManager.GetSeaZone(seaZoneId);
+            return _seaZone;
+        } 
+        set
+        {
+            seaZoneId = value.id;
+            _seaZone = value;
         } 
     } 
     [Key(40)] public bool border { get; set; }
@@ -265,44 +293,12 @@ public partial class Region : PopObject, ISaveable
     }
     public void GetNavalBorders()
     {
-        if (coastal  && ocean != null)
-        {
-            Queue<Region> landReachableRegions = new([this]);
-            HashSet<Region> potentialNavalConnections = [];
-            HashSet<Region> evaluatedRegions = [this];
-            foreach (Region region in simManager.regionIds.Values)
+        if (seaZone != null && (coastal || seaZone.center == this)){
+            foreach (Region zoneCoast in seaZone.coastalRegions)
             {
-                if (region.coastal)
-                {
-                    float dist = region.gridPos.DistanceTo(gridPos);
-                    if (dist > 1f && dist <= 5 && region.ocean == ocean)
-                    {
-                        potentialNavalConnections.Add(region);
-                    }
-                }
-            }  
-            
-            while (landReachableRegions.Count > 0)
-            {
-                Region region = landReachableRegions.Dequeue();
-                if (region.gridPos.DistanceTo(gridPos) >= 12) break;
-
-                foreach (Region border in region.directBorderRegions)
-                {
-                    potentialNavalConnections.Remove(border);
-                    if (!border.isWater && !evaluatedRegions.Contains(border))
-                    {
-                        landReachableRegions.Enqueue(border);
-                        evaluatedRegions.Add(border);
-                    }
-                }
+                if (zoneCoast.ocean == ocean) AddBorder(zoneCoast);
             }
-
-            foreach (Region navalConnection in potentialNavalConnections)
-            {
-                AddBorder(navalConnection);
-            }
-        }       
+        }
     }
     public void AddBorder(Region region)
     {
@@ -473,7 +469,7 @@ public partial class Region : PopObject, ISaveable
         frontier = false;
         foreach (Region region in borderingRegions)
         {     
-            if (region.owner == null)
+            if (region.owner == null && region.habitable)
             {
                 frontier = true;
             }
@@ -494,9 +490,29 @@ public partial class Region : PopObject, ISaveable
         long attackerPower;
         attackerPower = owner.armyPower;
 
-        if (Battle.CalcBattle(target, attackerPower, 4000))
+        if (Battle.CalcBattle(target, attackerPower, 2000))
         {
-            owner.AddRegion(target, true);
+            if (directBorderRegions.Contains(target))
+            {
+                owner.AddRegion(target, true);
+                return;
+            }
+
+            // Checks if we can aggregate colonies
+            foreach (Region adjacency in target.directBorderRegions)
+            {
+                if (adjacency.owner?.GetOverlord() == owner.GetOverlord())
+                {
+                    adjacency.owner.AddRegion(target, true);
+                    return;
+                }
+            }
+
+            // Establishes Colony
+            ObjectManager.CreateState(target);
+            target.owner.rulingPop = pops.First();
+            ObjectManager.CreateCharacter(NameGenerator.GenerateCharacterName(simManager.rng), owner.leader.lastName, TimeManager.YearsToTicks(rng.Next(18, 25)), owner, CharacterRole.LEADER); 
+            owner.GetOverlord().AddVassal(target.owner, Sovereignty.COLONY);            
         }
     }
 
@@ -514,11 +530,6 @@ public partial class Region : PopObject, ISaveable
 
         if (Battle.CalcBattle(target, attacker.armyPower, enemy.armyPower))
         {
-            if (attacker.IsAlliedToState(target.claimant) && !attacker.enemies.Contains(target.claimant))
-            {
-                target.claimant.AddRegion(target, false);
-                return;
-            }
             attacker.AddRegion(target, false);
         }         
     }

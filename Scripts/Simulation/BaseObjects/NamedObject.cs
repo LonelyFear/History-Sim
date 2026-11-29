@@ -8,8 +8,8 @@ using PixelHistory.Objects.Wars;
 
 public abstract class NamedObject
 {
-    [Key(0)] public uint tickCreated { get; set; }
-    [Key(1)] public uint tickDestroyed { get; set; } = 0;
+    [Key(0)] public int tickCreated { get; set; }
+    [Key(1)] public int tickDestroyed { get; set; } = 0;
     [Key(2)] public bool dead = false;
     [IgnoreMember] public static SimManager simManager;
     [Key(3)] public ulong id { get; set; }
@@ -21,11 +21,11 @@ public abstract class NamedObject
     
     public virtual void PrepareForSave() {}
     public virtual void LoadFromSave() {}
-    public uint TicksBetween(uint start, uint end)
+    public int TicksBetween(int start, int end)
     {
         return end - start;
     }
-    public uint GetAge()
+    public int GetAge()
     {
         if (dead)
         {

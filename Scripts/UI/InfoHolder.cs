@@ -117,6 +117,7 @@ public partial class InfoHolder : VBoxContainer
 				mapManager.SetMapMode("trade_zone");
 				break;
 		}
+		selectionManager.focusRegions = tab == 0;
 		selectionManager.SelectRegion(selectedRegion);
 	}
 }

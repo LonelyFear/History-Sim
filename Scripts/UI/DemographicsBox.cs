@@ -36,8 +36,6 @@ public partial class DemographicsBox : VBoxContainer
 		foundedLabel.Visible = !(infoHolder.selectedObject is Region);
 		ageLabel.Visible = !(infoHolder.selectedObject is Region);
 
-		foundedLabel.Text = $"Founded: Month {TimeManager.GetMonth(infoHolder.selectedObject.tickCreated)} of {TimeManager.GetYear(infoHolder.selectedObject.tickCreated)}";
-		
 		NamedObject obj = infoHolder.selectedObject;
 		if (obj is Alliance a && a.type == AllianceType.REALM)
 		{
@@ -46,9 +44,20 @@ public partial class DemographicsBox : VBoxContainer
 
 		if (obj != null)
 		{
-			int years = (int)TimeManager.GetYear(obj.GetAge());
-			int months = (int)TimeManager.GetMonth(obj.GetAge());
-			
+
+			foundedLabel.Text = $"Founded: Month {TimeManager.GetMonth(obj.tickCreated)} of {TimeManager.GetYear(obj.tickCreated)}";
+			int years = TimeManager.GetYear(obj.GetAge());
+			int months = TimeManager.GetMonth(obj.GetAge());
+			if (obj is State state)
+			{
+				if (state.tickCreated != state.tickIndependent)
+				{
+					string term = state.sovereignty == Sovereignty.INDEPENDENT ? "Independent" : "Vassalized";
+					foundedLabel.Text += $"\n{term}: Month {TimeManager.GetMonth(state.tickIndependent)} of {TimeManager.GetYear(state.tickIndependent)}";
+				}
+				years = TimeManager.GetYear(state.GetSovereignAge());
+				months = TimeManager.GetMonth(state.GetSovereignAge());
+			}
 			ageLabel.Text = $"Age: {years} Year{(years == 1 ? "" : "s")}, {months} Month{(months == 1 ? "" : "s")}";			
 		}
 

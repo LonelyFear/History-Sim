@@ -9,6 +9,8 @@ public static class StateAIManager
     static Random rng = new();
     public static void UpdateRelations(State state)
     {
+        state.declaredWar = false;
+        
         bool isStateIndependent = state.sovereignty == Sovereignty.INDEPENDENT || state.sovereignty == Sovereignty.REBELLIOUS;
         foreach (var pair in state.relations)
         {
@@ -18,7 +20,7 @@ public static class StateAIManager
             {
                 ChangeOpinion(state, target, relations);
             }
-            if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target))
+            if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target) && !state.declaredWar)
             {
                 CheckDeclareWar(state, target, relations);
             }
@@ -46,13 +48,14 @@ public static class StateAIManager
         if (agression < GetStrengthRatio(target, state) && rng.NextSingle() < warChance)
         {
             // Declare war
+            state.declaredWar = true;
             War war = ObjectManager.StartWar(WarType.CONQUEST, state, target);
             _ = new DeclareWarEvent(state, target, war);
             return;
         }
     }
     public static void CheckEndWar(State state, War war){
-        if (!war.IsStateWarLead(state)) return;
+        if (!war.IsStateWarLead(state) || war.GetAge() <= 1) return;
 
         War.WarSide alliedSide = state.wars[war];
         War.WarSide enemySide = alliedSide == War.WarSide.AGRESSOR ? War.WarSide.DEFENDER : War.WarSide.AGRESSOR;
@@ -151,7 +154,7 @@ public static class StateAIManager
             {
                 if (attacker.relations.TryGetValue(defender, out DiplomaticRelations relations))
                 {
-                    relations.truce = TimeManager.YearsToTicks(Defines.TruceLengthYears);
+                    relations.SetTruce(TimeManager.YearsToTicks(Defines.TruceLengthYears));
                 }
             }
         }

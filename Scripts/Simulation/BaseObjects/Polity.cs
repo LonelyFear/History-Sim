@@ -72,7 +72,7 @@ public abstract partial class Polity : PopObject
                     }
 
                     // Extends our border with the state
-                    adjacentStates.Add(border.owner);
+                    if (region.directBorderRegions.Contains(border)) adjacentStates.Add(border.owner);
 
                     State[] statesToEvaluate = [border.owner, border.owner.GetLiege()];
                     foreach (State state in statesToEvaluate)
@@ -89,6 +89,7 @@ public abstract partial class Polity : PopObject
         }
         
         // Updates values
+        pops = [..regions.SelectMany(r => r.pops)];
         occupiedLand = occRegions;
         totalWealth = countedWealth;
         baseWealth = countedBaseWealth;

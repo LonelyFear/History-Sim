@@ -8,7 +8,7 @@ public partial class TimeManager : Node
 
     public const uint MonthsPerTick = 1;
     public const uint TicksPerYear = 12/MonthsPerTick;
-    public uint ticks = 0;
+    public int ticks = 0;
     public ulong monthStartTime = 0;
     public double tickDelta = 1;
     public SimManager simManager;
@@ -16,7 +16,7 @@ public partial class TimeManager : Node
     [Export] SimManagerHolder simHolder;
     bool simStart = false;
     //Task tickTask;
-    Task tickTask = Task.CompletedTask;
+    public Task tickTask = Task.CompletedTask;
     double currentTime;
     public GameSpeed gameSpeed = GameSpeed.UNLIMITED;
     GameSpeed lastSpeed = GameSpeed.UNLIMITED;
@@ -65,7 +65,6 @@ public partial class TimeManager : Node
         if (simStart && tickTask.IsCompleted)
         {
             tickTask = UpdateTimeManager();
-            
         } 
     }
     async Task UpdateTimeManager()
@@ -109,22 +108,22 @@ public partial class TimeManager : Node
         ONE_DECADE_PER_SECOND,
         UNLIMITED
     }
-    public static uint GetMonth(uint tick){
-        return (uint)Mathf.PosMod(tick * MonthsPerTick, 12) + 1;
+    public static int GetMonth(int tick){
+        return (int)(Mathf.PosMod(tick * MonthsPerTick, 12) + 1);
     }
-    public static uint GetYear(uint tick)
+    public static int GetYear(int tick)
     {
-        return tick / TicksPerYear;
+        return (int)(tick / TicksPerYear);
     }
-    public static uint YearsToTicks(int years)
+    public static int YearsToTicks(int years)
     {
-        return (uint)(years * TicksPerYear);
+        return (int)(years * TicksPerYear);
     }
-    public static float TicksToYears(uint ticks)
+    public static float TicksToYears(int ticks)
     {
         return ticks / (float)TicksPerYear;
     }
-    public string GetStringMonth(uint tick = 0)
+    public string GetStringMonth(int tick = 0)
     {
         if (tick == 0)
         {
@@ -132,7 +131,7 @@ public partial class TimeManager : Node
         }
         return months[GetMonth(tick) - 1];
     }
-    public static string GetStringDate(uint tick){
+    public static string GetStringDate(int tick){
         string date = "";
         
         string month = months[GetMonth(tick) - 1];

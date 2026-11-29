@@ -204,7 +204,7 @@ public partial class Pop
             }    
 
             // Blue Tech Transfer
-            if (rng.NextSingle() < Defines.BlueTechSpreadChance + (tech.industryLevel * Defines.BlueTechSpreadChance))
+            if (rng.NextSingle() < Defines.BlueTechSpreadChance + (tech.industryLevel * Defines.IndTechBonus))
             {
                 float culturalPower = 1f + (population * 0.01f * tech.societyLevel);
                 float culturalDefense = 1f + (linkedPop.population * 0.01f * linkedPop.tech.societyLevel)/linkedPop.region.navigability;
