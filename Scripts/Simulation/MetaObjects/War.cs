@@ -79,6 +79,17 @@ public partial class War : NamedObject
 
         alliedSide.Add(state);
         participants.Add(state);
+
+        /*
+        foreach (State ally in state.alliances.SelectMany(a => a.memberStates))
+        {
+            if (ally.sovereignty == Sovereignty.INDEPENDENT && warType != WarType.CONQUEST) continue;
+            if (!ally.wars.ContainsKey(this) && ally.sovereignty != Sovereignty.REBELLIOUS)
+            {
+                AddParticipant(ally, side);
+            }
+        }
+        */
     }
 
     public void RemoveParticipant(State state)

@@ -6,25 +6,34 @@ using PixelHistory.Objects.Wars;
 
 public static class StateAIManager
 {
+    public static TimeManager timeManager;
+    public static SimManager simManager;
     static Random rng = new();
+
+    const int RelationUpdates = 4;
     public static void UpdateRelations(State state)
     {
         state.declaredWar = false;
         
         bool isStateIndependent = state.sovereignty == Sovereignty.INDEPENDENT || state.sovereignty == Sovereignty.REBELLIOUS;
-        foreach (var pair in state.relations)
+
+        if (state.tech.industryLevel > 0 || Mathf.PosMod(state.id, RelationUpdates) == Mathf.PosMod(timeManager.ticks, RelationUpdates))
         {
-            State target = pair.Key;
-            DiplomaticRelations relations = pair.Value;
-            if (rng.NextSingle() < Defines.RelationUpdateChance)
+            foreach (var pair in state.relations)
             {
-                ChangeOpinion(state, target, relations);
-            }
-            if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target) && !state.declaredWar)
-            {
-                CheckDeclareWar(state, target, relations);
-            }
+                State target = pair.Key;
+                DiplomaticRelations relations = pair.Value;
+                if (rng.NextSingle() < Defines.RelationUpdateChance)
+                {
+                    ChangeOpinion(state, target, relations);
+                }
+                if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target) && !state.declaredWar)
+                {
+                    CheckDeclareWar(state, target, relations);
+                }
+            }            
         }
+
         if (state.wars.Count > 0 && isStateIndependent)
         {
             foreach (War war in state.wars.Keys)

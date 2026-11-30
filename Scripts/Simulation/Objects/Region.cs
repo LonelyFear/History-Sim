@@ -177,7 +177,7 @@ public partial class Region : PopObject, ISaveable
             float techBonus = 1f + (tech.societyLevel/4f);
             float indBonus = 1f + (tech.industryLevel/10f);
 
-            int additionalPopulation = (int)((tradeIncome + taxIncome) * arableLand) ;
+            int additionalPopulation = (int)((tradeIncome + taxIncome) * arableLand * 2f) ;
             int baseMaxPopulation = (int)(populationDensity * arableLand);
 
             int newMaxPopulation = Mathf.RoundToInt(((baseMaxPopulation * techBonus) + additionalPopulation) * indBonus);
@@ -445,20 +445,7 @@ public partial class Region : PopObject, ISaveable
         if (rng.NextSingle() < Defines.RandomStateFormationChance * (tech.societyLevel + 1) && population > 500)
         {
             ObjectManager.CreateState(this);
-            
             if (owner == null) return;
-
-            owner.population = population;
-            owner.workforce = workforce;
-            Pop rulingPop = null;
-            foreach (Pop pop in pops)
-            {
-                rulingPop = pop;
-                break;
-            }
-            owner.rulingPop = rulingPop;
-            owner.tech = rulingPop.tech;
-
             // Sets Leader
             ObjectManager.CreateCharacter(NameGenerator.GenerateCharacterName(simManager.rng), NameGenerator.GenerateCharacterName(simManager.rng), TimeManager.YearsToTicks(rng.Next(18, 25)), owner, CharacterRole.LEADER);       
         }
@@ -483,7 +470,7 @@ public partial class Region : PopObject, ISaveable
 
     public void NeutralConquest(Region target)
     {
-        bool canColonize = (owner.tech.industryLevel > 0.5 || target.population > 0) && target.habitable;
+        bool canColonize = (owner.tech.industryLevel >= 10 || target.pops.Count > 0) && target.habitable;
         bool checks = !target.conquered  && canColonize && target.owner == null;
         if (!checks) return;
 
@@ -497,22 +484,27 @@ public partial class Region : PopObject, ISaveable
                 owner.AddRegion(target, true);
                 return;
             }
-
-            // Checks if we can aggregate colonies
-            foreach (Region adjacency in target.directBorderRegions)
+            if (target.pops.Count > 0)
             {
-                if (adjacency.owner?.GetOverlord() == owner.GetOverlord())
+                // Checks if we can aggregate colonies
+                foreach (Region adjacency in target.directBorderRegions)
                 {
-                    adjacency.owner.AddRegion(target, true);
-                    return;
+                    if (adjacency.owner?.GetOverlord() == owner.GetOverlord())
+                    {
+                        adjacency.owner.AddRegion(target, true);
+                        return;
+                    }
                 }
-            }
 
-            // Establishes Colony
-            ObjectManager.CreateState(target);
-            target.owner.rulingPop = pops.First();
-            ObjectManager.CreateCharacter(NameGenerator.GenerateCharacterName(simManager.rng), owner.leader.lastName, TimeManager.YearsToTicks(rng.Next(18, 25)), owner, CharacterRole.LEADER); 
-            owner.GetOverlord().AddVassal(target.owner, Sovereignty.COLONY);            
+                // Establishes Colony
+                ObjectManager.CreateState(target);
+
+                string lastName = NameGenerator.GenerateCharacterName(simManager.rng);
+                if (owner.GetOverlord().leader != null) lastName = owner.GetOverlord().leader.lastName;
+
+                ObjectManager.CreateCharacter(NameGenerator.GenerateCharacterName(simManager.rng), lastName, TimeManager.YearsToTicks(rng.Next(18, 25)), owner, CharacterRole.LEADER); 
+                owner.GetOverlord().AddVassal(target.owner, Sovereignty.COLONY);                
+            }
         }
     }
 
@@ -530,6 +522,11 @@ public partial class Region : PopObject, ISaveable
 
         if (Battle.CalcBattle(target, attacker.armyPower, enemy.armyPower))
         {
+            if (attacker.IsAlliedToState(target.claimant) && !attacker.enemies.Contains(target.claimant))
+            {
+                target.claimant.AddRegion(target, false);
+                return;
+            }
             attacker.AddRegion(target, false);
         }         
     }
@@ -644,6 +641,7 @@ public partial class Region : PopObject, ISaveable
             // If the region is linked
             if (nextRegion != null)
             {
+                if (!currentRegion.directBorderRegions.Contains(nextRegion)) multiplier -= 1f/Defines.MaxTradeWeightDepth * 2;
                 tradeWeights.Add(nextRegion.GetBaseTradeWeight() * multiplier * nextRegion.fertility);
             }
             currentRegion = nextRegion;

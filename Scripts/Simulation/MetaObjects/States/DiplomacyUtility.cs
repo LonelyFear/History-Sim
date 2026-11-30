@@ -16,22 +16,18 @@ static class DiplomacyUtility
 
         foreach (Alliance alliance in state.alliances)
         {
-            foreach (State ally in alliance.memberStates)
+            State ally = alliance.leadState;
+            foreach (var allyWarPair in ally.wars)
             {
-                if (ally.sovereignty != Sovereignty.INDEPENDENT) continue;
-
-                foreach (var allyWarPair in ally.wars)
+                if (!state.wars.ContainsKey(allyWarPair.Key))
                 {
-                    if (!state.wars.ContainsKey(allyWarPair.Key))
-                    {
-                        War war = allyWarPair.Key;
-                        if (state.sovereignty == Sovereignty.INDEPENDENT && war.warType != WarType.CONQUEST) continue;
+                    War war = allyWarPair.Key;
+                    if (state.sovereignty == Sovereignty.INDEPENDENT && war.warType != WarType.CONQUEST) continue;
 
-                        lock (war)
-                        {
-                            war.AddParticipant(state, allyWarPair.Value);
-                            return;
-                        }
+                    lock (war)
+                    {
+                        war.AddParticipant(state, allyWarPair.Value);
+                        return;
                     }
                 }
             }            
@@ -66,7 +62,7 @@ static class DiplomacyUtility
     public static void UpdateRelations(this State state)
     {
         // All bordering or enemy states
-        List<State> states = [..state.borderingStates, ..state.borderingStates.SelectMany(border => border.borderingStates), ..state.enemies];
+        List<State> states = [..state.borderingStates, ..state.enemies];
 
         foreach (State target in states)
         {

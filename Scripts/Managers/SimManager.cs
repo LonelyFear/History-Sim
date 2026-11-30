@@ -293,6 +293,9 @@ public class SimManager
         SaveManager.world = worldGenerator;
 
         DiplomaticRelations.timeManager = timeManager;
+
+        StateAIManager.timeManager = timeManager;
+        StateAIManager.simManager = this;
     }
     public void AssignRandom()
     {
@@ -514,19 +517,15 @@ public class SimManager
             foreach (Region region in habitableRegions)
             {
                 stopwatch.Restart();
-                if (region.pops.Count <= 0)
-                {
-                    region.linkUpdateCountdown = 0;
-                    continue;
-                }
-                
+                if (region.pops.Count <= 0) region.linkUpdateCountdown = 0;
+
                 // Economy
                 if (region.isTradeZoneCenter) region.EstablishTradeRoutes();
             
                 countedPerformanceInfo["Trade Route Time"] += stopwatch.Elapsed.TotalMilliseconds;
                 stopwatch.Restart();
 
-                if (region.CanUpdateTrade())
+                if (region.CanUpdateTrade() && region.pops.Count > 0)
                 {
                     region.LinkTrade();
                     region.linkUpdateCountdown = (int)TimeManager.TicksPerYear;
@@ -653,7 +652,8 @@ public class SimManager
             stopwatch.Restart();  
 
             state.JoinObligateWars();
-            state.UpdateRelations();  
+            if (Mathf.RoundToInt(Mathf.PosMod(state.id, 12) + 1) == TimeManager.GetMonth(timeManager.ticks)) state.UpdateRelations();  
+
             countedPerformanceInfo["Join Wars Time"] += stopwatch.Elapsed.TotalMilliseconds;
             stopwatch.Restart();                                   
         }

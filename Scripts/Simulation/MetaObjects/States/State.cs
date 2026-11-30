@@ -323,10 +323,10 @@ public partial class State : Polity, ISaveable
         float rebellionStrength = 0;
         foreach (State vassal in vassals)
         {
-            if (rebellionStrength/armyPower < 0.6 || vassal.relations[this].opinion < 0)
+            if (rebellionStrength/armyPower < 0.6f || vassal.relations[this].opinion < 0)
             {
                 rebels.Add(vassal);
-                rebellionStrength += vassal.CalcArmyPower();                
+                rebellionStrength = CalcArmyPower(rebels);                
             }
         }
         return rebels;
@@ -434,51 +434,40 @@ public partial class State : Polity, ISaveable
         claims.Remove(region);
     }
     // Gets the power used by regions
-    public int CalcArmyPower()
+    public static int CalcArmyPower(IEnumerable<State> states)
     {
-        float size = regions.Count;
-        float pop = population;
-        float wealth = totalWealth;     
-        float techSum = regions.Sum(r => r.tech.societyLevel);     
-        // Independent strength
-        if (sovereignty == Sovereignty.INDEPENDENT)
+        float size = 0;
+        float pop = 0;
+        float wealth = 0;     
+        float techSum = 0;    
+        foreach (State state in states)
         {
-            foreach (State vassal in vassals)
-            {
-                if (vassal.sovereignty == Sovereignty.REBELLIOUS) continue;
-
-                wealth += vassal.totalWealth;
-                size += vassal.regions.Count;
-                pop += vassal.population;
-                techSum += regions.Sum(r => r.tech.societyLevel);    
-            }    
-        } 
-        // Rebellion Strength
-        else if (sovereignty == Sovereignty.REBELLIOUS)
-        {
-            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
-            if (rebellion.attackerLeader == this)
-            {
-                foreach (State rebel in rebellion.attackers)
-                {
-                    if (rebel != this)
-                    {
-                        wealth += rebel.totalWealth;
-                        size += rebel.regions.Count;
-                        pop += rebel.population;
-                        techSum += regions.Sum(r => r.tech.societyLevel);                      
-                    }
-                }                
-            }
+            wealth += state.totalWealth;
+            size += state.regions.Count;
+            pop += state.population;
+            techSum += state.regions.Sum(r => r.tech.societyLevel);               
         }
-        float basePower = 1 + (techSum + 1)/size * (wealth/(size * 10f));
-        return Mathf.FloorToInt(basePower);
+        float basePower = 0.25f * (techSum/size) * (wealth/(size * 5f));
+        return 1 + Mathf.FloorToInt(basePower);
     }
     public override int GetArmyPower()
     {
-        int newArmyPower = CalcArmyPower(); 
+        int newArmyPower = 0; 
+        if (sovereignty == Sovereignty.INDEPENDENT)
+        {
+            // Realms
+            newArmyPower = CalcArmyPower([this, ..vassals.Where(v => v.sovereignty != Sovereignty.REBELLIOUS)]);
+        } 
+        else if (sovereignty == Sovereignty.REBELLIOUS)
+        {
+            // Rebellion Strength
+            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
+            if (rebellion.attackerLeader == this)
+            {
+                newArmyPower = CalcArmyPower([this, ..rebellion.attackers.Where(a => a != this)]);               
+            }
+        }        
         Alliance alliance = this.GetAllianceOfType(AllianceType.ALLIANCE);
-
         if (sovereignty == Sovereignty.INDEPENDENT && alliance != null)
         {
             return alliance.armyPower;

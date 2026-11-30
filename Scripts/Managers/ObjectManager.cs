@@ -157,6 +157,11 @@ public static class ObjectManager
                 };
                 state.name = NameGenerator.GetStateName(state);
                 state.AddRegion(region, true);
+                
+                state.rulingPop = region.pops.First();
+                state.tech = state.rulingPop.tech;
+                state.population = region.population;
+                
                 simManager.statesIds.Add(state.id, state);      
             }            
         } catch (Exception e)

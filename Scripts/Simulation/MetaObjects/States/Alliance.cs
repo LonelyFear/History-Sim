@@ -6,6 +6,7 @@ using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
+using PixelHistory.Objects.Wars;
 
 [MessagePackObject(AllowPrivate = true)]
 // Alliances
@@ -59,10 +60,26 @@ public partial class Alliance : Polity
         {
             newMember.GetAllianceOfType(type)?.RemoveMember(newMember);
         }
+        
+        /*
+        foreach (State ally in memberStates)
+        {
+            foreach (var allyWarPair in ally.wars)
+            {
+                if (!newMember.wars.ContainsKey(allyWarPair.Key))
+                {
+                    War war = allyWarPair.Key;
+                    if (!newMember.wars.ContainsKey(war))
+                    {
+                        war.AddParticipant(newMember, allyWarPair.Value);
+                    }
+                }
+            }    
+        }  
+        */
 
         newMember.alliances.Add(this);
         memberStates.Add(newMember);
-
         NameGenerator.UpdateAllianceName(this);
     }
     public void RemoveMember(State member)
