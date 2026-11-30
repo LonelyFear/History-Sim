@@ -388,17 +388,15 @@ public partial class Region : PopObject, ISaveable
     }
     void GetTerrainType(Dictionary<TerrainType, int> terrainTypes)
     {
-        TerrainType largestType = TerrainType.LAND;
+        TerrainType largestType = TerrainType.ICE;
         int largestSize = -1;
+
         foreach (var pair in terrainTypes)
         {
             TerrainType type = pair.Key;
             int size = pair.Value;
-
-            if (landCount > 0 && (type == TerrainType.DEEP_WATER || type == TerrainType.SHALLOW_WATER || type == TerrainType.ICE))
-            {
-                continue;
-            }
+            if (!isWater && (type == TerrainType.DEEP_WATER || type == TerrainType.SHALLOW_WATER)) continue;
+            if (landCount > 0 && type == TerrainType.ICE) continue;
             if (size > largestSize)
             {
                 largestType = type;
