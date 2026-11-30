@@ -410,7 +410,7 @@ public partial class Region : PopObject, ISaveable
     {
         if (landCount > 0)
         {
-            habitable = true;
+            habitable = avgElevation > 0;
             if (!simManager.habitableRegions.Contains(this))
             {
                 simManager.habitableRegions.Add(this);
