@@ -194,7 +194,7 @@ public partial class State : Polity, ISaveable
             // Check for civil conflicts
             War war = this.GetWarWithState(occupier);
             RemoveOccupation();
-            if (occupier.GetOverlord() == this.GetOverlord() && war?.warType == WarType.CIVIL_WAR)
+            if (occupier.GetOverlord() == this.GetOverlord() && war.IsRebellion())
             {
                 war.RemoveParticipant(this);
                 if (occupier.sovereignty == Sovereignty.REBELLIOUS)
@@ -258,7 +258,7 @@ public partial class State : Polity, ISaveable
         // Die if our capital isnt ours
         if (capital.claimant != this) return true;
 
-        ongoingRebellion = DiplomacyUtility.InWarOfType(this, WarType.CIVIL_WAR) || DiplomacyUtility.InWarOfType(this, WarType.REVOLT);
+        ongoingRebellion = wars.Keys.Any(w => w.IsRebellion());
 
         // Dont die if we are too stable or fighting in a rebellion
         if (stability > Defines.MinStableStability || ongoingRebellion) return false;
@@ -276,7 +276,7 @@ public partial class State : Polity, ISaveable
             State leadRebel = potentialRebels.PickRandom();
             leadRebel.LeaveAllWars();
             leadRebel.sovereignty = Sovereignty.REBELLIOUS;
-            War civilWar = ObjectManager.StartWar(WarType.CIVIL_WAR, leadRebel, this);
+            War civilWar = ObjectManager.StartWar(leadRebel, War.WarGoal.REBEL_DESTROY, this, War.WarGoal.SUBDUE, War.WarGoal.POSESSION, $"{baseName} Civil War");
 
             foreach (State rebel in potentialRebels)
             {
@@ -461,7 +461,7 @@ public partial class State : Polity, ISaveable
         else if (sovereignty == Sovereignty.REBELLIOUS)
         {
             // Rebellion Strength
-            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
+            War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());
             if (rebellion.attackerLeader == this)
             {
                 newArmyPower = CalcArmyPower([this, ..rebellion.attackers.Where(a => a != this)]);               
@@ -478,7 +478,7 @@ public partial class State : Polity, ISaveable
         }
         if (sovereignty == Sovereignty.REBELLIOUS)
         {
-            War rebellion = this.GetWarOfType(WarType.CIVIL_WAR);
+            War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());;
             if (rebellion.attackerLeader != this)
             {
                 return rebellion.attackerLeader.armyPower;

@@ -352,7 +352,7 @@ public static class ObjectManager
         simManager.objectDeleted.Invoke(tradeZone.id);
         simManager.tradeZoneIds.Remove(tradeZone.id);     
     }
-    public static War StartWar(WarType warType, State agressorLeader, State defenderLeader)
+    public static War StartWar(State agressorLeader, War.WarGoal attackerWarGoal,  State defenderLeader, War.WarGoal defenderWarGoal, War.WarGoal neutralWarGoal, string warName = "")
     {
         if (agressorLeader == defenderLeader || agressorLeader == null || defenderLeader == null)
         {
@@ -361,15 +361,18 @@ public static class ObjectManager
         War war = new()
         {
             id = GetId(),
-            warType = warType,
+            attackerWarGoal = attackerWarGoal,
+            defenderWarGoal = defenderWarGoal,
+            neutralWarGoal = neutralWarGoal,
             tickCreated = timeManager.ticks,
             attackerLeader = agressorLeader,
-            defenderLeader = defenderLeader
+            defenderLeader = defenderLeader,
+            name = warName
         };
 
         war.AddParticipant(agressorLeader, War.WarSide.AGRESSOR);
         war.AddParticipant(defenderLeader, War.WarSide.DEFENDER);
-        war.NameWar();
+        if (war.name.Length < 1) war.NameWar();
 
         simManager.warIds.TryAdd(war.id, war);
         return war;

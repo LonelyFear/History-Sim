@@ -23,8 +23,10 @@ public partial class War : NamedObject
     [Key(9)] List<ulong> attackerIds;
     [Key(10)] List<ulong> defenderIds;
     [Key(11)] List<ulong> participantIds;
-    [Key(12)] public WarType warType { get; set; } = WarType.CONQUEST;
-    [Key(13)] public WarSide ?victor = null;
+    [Key(12)] public WarGoal attackerWarGoal { get; set; } = WarGoal.CONQUEST;
+    [Key(13)] public WarGoal defenderWarGoal { get; set; } = WarGoal.CONQUEST;
+    [Key(14)] public WarGoal neutralWarGoal { get; set; } = WarGoal.POSESSION;
+    [Key(15)] public WarSide ?victor = null;
 
     public War() {}
     public override void PrepareForSave()
@@ -47,18 +49,7 @@ public partial class War : NamedObject
     }
     public void NameWar()
     {
-        switch (warType)
-        {
-            case WarType.CONQUEST:
-                name = $"{attackerLeader.baseName}-{defenderLeader.baseName} War";
-                break;
-            case WarType.CIVIL_WAR:
-                name = $"{NameGenerator.GetDemonym(defenderLeader.baseName)} Civil War";
-                break;
-            case WarType.REVOLT:
-                name = $"{NameGenerator.GetDemonym(attackerLeader.baseName)} Rebellion";
-                break;
-        }
+        name = $"{attackerLeader.baseName}-{defenderLeader.baseName} War";
     }
     public static WarSide GetOtherSide(WarSide side)
     {
@@ -153,6 +144,14 @@ public partial class War : NamedObject
         }
         return [];
     }
+    public WarGoal GetWarGoal(State state)
+    {
+        if (state.wars.TryGetValue(this, out WarSide stateSide))
+        {
+            return stateSide == WarSide.DEFENDER ? defenderWarGoal : attackerWarGoal;
+        }
+        return WarGoal.CONQUEST;      
+    }
     public void EndWar()
     {
         dead = true;
@@ -179,11 +178,61 @@ public partial class War : NamedObject
     {
         victor ??= winner;
     }
+    public State GetVictorWarLead()
+    {
+        if (victor == null || victor == WarSide.NEUTRAL) return null;
+        return victor == WarSide.AGRESSOR ? attackerLeader : defenderLeader;
+    }
+    public State GetDefeatedWarLead()
+    {
+        if (victor == null || victor == WarSide.NEUTRAL) return null;
+        return victor == WarSide.DEFENDER ? attackerLeader : defenderLeader;
+    }
+    public IEnumerable<State> GetVictoriousStates()
+    {
+        if (victor == null || victor == WarSide.NEUTRAL) return [];
+        return victor == WarSide.AGRESSOR ? attackers : defenders;
+    }
+    public IEnumerable<State> GetDefeatedStates()
+    {
+        if (victor == null || victor == WarSide.NEUTRAL) return [];
+        return victor == WarSide.DEFENDER ? attackers : defenders;
+    }
+    public WarGoal GetVictoriousWarGoal()
+    {
+        if (victor == WarSide.AGRESSOR)
+        {
+            return attackerWarGoal;
+        } else if (victor == WarSide.DEFENDER)
+        {
+            return defenderWarGoal;
+        }
+        return neutralWarGoal;
+    }
+    public bool IsRebellion()
+    {
+        return attackerWarGoal == WarGoal.SUBDUE || attackerWarGoal == WarGoal.REBEL_DESTROY || attackerWarGoal == WarGoal.INDEPENDENCE
+        || defenderWarGoal == WarGoal.SUBDUE || defenderWarGoal == WarGoal.REBEL_DESTROY || defenderWarGoal == WarGoal.INDEPENDENCE;
+    }
     public enum WarSide
     {
         AGRESSOR = 0,
         DEFENDER = 1,
         NEUTRAL = 2
+    }
+    public enum WarGoal
+    {
+        CONQUEST, // Conquer as much of enemy as possible until they capitualate
+        ANNEXATION, // Totally annex enemy
+
+        // Internal War Goals
+        SUBDUE, // Bring Rebels back into the fold
+        REBEL_DESTROY, // Make enemy release all vassals
+        INDEPENDENCE, // Break away from enemy
+
+        // Neutral War Goals
+        POSESSION, // Both sides keep what they control
+        WHITE_PEACE // Both sides return occupied land
     }
 }
 public enum WarType

@@ -22,7 +22,7 @@ static class DiplomacyUtility
                 if (!state.wars.ContainsKey(allyWarPair.Key))
                 {
                     War war = allyWarPair.Key;
-                    if (state.sovereignty == Sovereignty.INDEPENDENT && war.warType != WarType.CONQUEST) continue;
+                    if (state.sovereignty == Sovereignty.INDEPENDENT && war.IsRebellion()) continue;
 
                     lock (war)
                     {
@@ -79,28 +79,6 @@ static class DiplomacyUtility
             if (war.participants.Contains(target))
             {
                 return war;
-            }
-        }
-        return null;
-    }
-    public static bool InWarOfType(this State state, WarType type)
-    {
-        foreach (var pair in state.wars)
-        {
-            if (pair.Key.warType == type)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-    public static War GetWarOfType(this State state, WarType type)
-    {
-        foreach (var pair in state.wars)
-        {
-            if (pair.Key.warType == type)
-            {
-                return pair.Key;
             }
         }
         return null;

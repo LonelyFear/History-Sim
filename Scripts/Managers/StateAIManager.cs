@@ -58,7 +58,7 @@ public static class StateAIManager
         {
             // Declare war
             state.declaredWar = true;
-            War war = ObjectManager.StartWar(WarType.CONQUEST, state, target);
+            War war = ObjectManager.StartWar(state, War.WarGoal.CONQUEST, target, War.WarGoal.CONQUEST, War.WarGoal.POSESSION);
             _ = new DeclareWarEvent(state, target, war);
             return;
         }
@@ -87,8 +87,8 @@ public static class StateAIManager
                     break;
                 } 
             }
-            switch (war.warType) {
-                case WarType.CONQUEST:
+            switch (war.GetWarGoal(state)) {
+                case War.WarGoal.CONQUEST:
                     // If both sides are too strong for eachother
                     bool unwillingToFight = agression > GetStrengthRatio(enemyWarLead, state) && enemyAgression > GetStrengthRatio(state, enemyWarLead);
                     if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion) {
@@ -113,9 +113,9 @@ public static class StateAIManager
     }
     public static void EvaluateWarEnd(War war, bool whitePeace = false)
     {
-        switch (war.warType)
+        switch (war.GetVictoriousWarGoal())
         {
-            case WarType.CONQUEST:
+            case War.WarGoal.CONQUEST:
                 // White Peace
                 if (whitePeace)
                 {
@@ -127,32 +127,29 @@ public static class StateAIManager
                     }
                 }
                 break; 
-            case WarType.CIVIL_WAR:
-                if (war.victor == War.WarSide.DEFENDER)
+            case War.WarGoal.SUBDUE:
+                // Rebels Defeat
+                foreach (State rebel in war.GetDefeatedStates())
                 {
-                    // Rebels Defeat
-                    foreach (State rebel in war.attackers)
-                    {
-                        rebel.sovereignty = Sovereignty.PROVINCE;
-                    }         
-                    war.defenderLeader.stability += Defines.CivilWarStabilityGain;                 
-                } 
-                else if (war.victor == War.WarSide.AGRESSOR)
+                    rebel.sovereignty = Sovereignty.PROVINCE;
+                }         
+                war.GetVictorWarLead().stability += Defines.CivilWarStabilityGain;      
+                break;
+            case War.WarGoal.REBEL_DESTROY:
+                war.GetDefeatedWarLead().RemoveAllVassals();
+                break;
+            case War.WarGoal.POSESSION:
+                // Rebellious vassals break away
+                foreach (State state in war.participants)
                 {
-                    // Government Defeat
-                    war.defenderLeader?.RemoveAllVassals();
-                } 
-                else if (!whitePeace)
+                    if (state.sovereignty == Sovereignty.REBELLIOUS) state.GetLiege().RemoveVassal(state);
+                }
+                break;
+            case War.WarGoal.WHITE_PEACE:
+                // Rebels rejoin country;
+                foreach (State state in war.participants)
                 {
-                    // Rebels break away
-                    foreach (State vassal in war.defenderLeader.vassals)
-                    {
-                        if (vassal.sovereignty == Sovereignty.REBELLIOUS)
-                        {
-                            war.defenderLeader.RemoveVassal(vassal);
-                        }
-                    }
-                    war.defenderLeader.stability += Defines.CivilWarStabilityGain; 
+                    if (state.sovereignty == Sovereignty.REBELLIOUS) state.sovereignty = Sovereignty.PROVINCE;
                 }
                 break;
         }    

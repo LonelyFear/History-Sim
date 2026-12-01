@@ -9,22 +9,14 @@ public class DeclareWarEvent : HistoricalEvent
     public DeclareWarEvent(){}
     public DeclareWarEvent(State agressor, State target, War war)
     {
-        switch (war.warType)
+        text = $"The {NamedObject.GenerateUrlText(war, war.name)} began after the {NamedObject.GenerateUrlText(agressor, agressor.name)} declared war on the {NamedObject.GenerateUrlText(target, target.name)}.";
+        if (agressor.sovereignty != Sovereignty.INDEPENDENT)
         {
-            case WarType.CIVIL_WAR:
-                int rebellingVassalCount = war.attackers.Count - 1;
-                string additionalText = "";
-                if (rebellingVassalCount > 1)
-                {
-                    additionalText = $" and {rebellingVassalCount} other vassal{(rebellingVassalCount != 1 ? "s" : "")}";
-                }
-
-                text = $"Due to low stability, the {NamedObject.GenerateUrlText(agressor, agressor.name)}{additionalText} led a civil war against the {NamedObject.GenerateUrlText(target, target.name)}.";
-                break;
-            default:
-                text = $"The {NamedObject.GenerateUrlText(agressor, agressor.name)} declared war on the {NamedObject.GenerateUrlText(target, target.name)}.";
-                break;
+            int rebellingVassalCount = war.attackers.Count;
+            string additionalText = $"{rebellingVassalCount} vassal{(rebellingVassalCount != 1 ? "s" : "")} rose up.";
+            text = $"The {NamedObject.GenerateUrlText(war, war.name)} began due to low stability. {additionalText}";
         }
+
         foreach (State state in war.participants)
         {
             state.historicalEvents.Add(this);
