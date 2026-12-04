@@ -44,7 +44,7 @@ public class SimManager
     public Tech averageTech; 
        
     // Region Lists
-    [IgnoreMember] public List<Region> habitableRegions = [];
+    [IgnoreMember] public List<Region> tickedRegions = [];
     [IgnoreMember] public List<Region> paintedRegions = [];
     public Tile[,] tiles; 
 
@@ -311,8 +311,6 @@ public class SimManager
         if (simLoadedFromSave)
         {
             RebuildAfterSave();
-            
-            regionIds.Values.AsParallel().ForAll(region => region.GetNavalBorders());
 
             timeManager.SetGameSpeed(TimeManager.GameSpeed.PAUSED);
         }
@@ -327,8 +325,11 @@ public class SimManager
 
             OceanGenerator oceanGenerator = new(this);
             oceanGenerator.GenerateOceans();
-
-            regionIds.Values.AsParallel().ForAll(region => region.GetNavalBorders());
+        }
+        foreach (Region region in regionIds.Values)
+        {
+            region.GetNavalBorders();
+            if (region.habitable) tickedRegions.Add(region);
         }
         simHolder.InvokeEvent();
 
@@ -337,7 +338,7 @@ public class SimManager
 
     void StartSimulation()
     {
-        foreach (Region region in habitableRegions)
+        foreach (Region region in tickedRegions)
         {
             double nodeChance = 0.004;
             //GD.Print(region.Migrateable());
@@ -474,12 +475,12 @@ public class SimManager
         try
         {
             Stopwatch stopwatch = Stopwatch.StartNew();
-            foreach (Region region in habitableRegions)
+            foreach (Region region in tickedRegions)
             {
                 region.UpdateWealth();
             }
             
-            var partitioner = Partitioner.Create(habitableRegions);
+            var partitioner = Partitioner.Create(tickedRegions);
             Parallel.ForEach(partitioner, (region) =>
             {
                 region.conquered = false;
@@ -514,7 +515,7 @@ public class SimManager
             countedPerformanceInfo["Trade Route Time"] += stopwatch.Elapsed.TotalMilliseconds;
             stopwatch.Restart();        
 
-            foreach (Region region in habitableRegions)
+            foreach (Region region in tickedRegions)
             {
                 stopwatch.Restart();
                 if (region.pops.Count <= 0) region.linkUpdateCountdown = 0;

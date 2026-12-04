@@ -63,8 +63,8 @@ public partial class Region : PopObject, ISaveable
     //[IgnoreMember] public List<Building> buildings = [];
     [Key(47)] public List<string> buildings = [];
     // References
-    [Key(45)] public HashSet<ulong> linkedRegionIds = [];
-    [IgnoreMember] public HashSet<Region> linkedRegions = [];
+    [Key(45)] public HashSet<ulong> tradeLinkedRegionIds = [];
+    [IgnoreMember] public HashSet<Region> tradeLinkedRegions = [];
     [IgnoreMember] public List<(Region, Region)> tradeCenterPairs = [];
     [IgnoreMember] TradeZone _tradeZone;
     [IgnoreMember] public TradeZone tradeZone
@@ -187,18 +187,25 @@ public partial class Region : PopObject, ISaveable
     }
     [Key(49)] public Tech tech;
     [IgnoreMember] readonly List<float> tradeWeights = [];
+    [IgnoreMember] public bool isSeaZoneCenter
+    {
+        get
+        {
+            return seaZone?.center == this;
+        }
+    }
 
     public override void PrepareForSave()
     {
         base.PrepareForSave();
-        linkedRegionIds = [..linkedRegions.Select(r => r.id)];
+        tradeLinkedRegionIds = [..tradeLinkedRegions.Select(r => r.id)];
         //buildingIds = [..buildings.Select(b => b.id)];
         //economy.PrepareForSave();
     }
     public override void LoadFromSave()
     {
         base.LoadFromSave();
-        linkedRegions = [..linkedRegionIds.Select(r => ObjectManager.GetRegion(r))];
+        tradeLinkedRegions = [..tradeLinkedRegionIds.Select(r => ObjectManager.GetRegion(r))];
         //buildings = [..buildingIds.Select(AssetManager.GetBuilding)];
         //economy.LoadFromSave();
     }
@@ -358,7 +365,9 @@ public partial class Region : PopObject, ISaveable
 
         GetTerrainType(terrainTypes);
 
-        navigability /= Mathf.Max(landCount, 1);
+        if (!isWater) navigability /= Mathf.Max(landCount, 1);
+        else navigability = 1;
+
         fertility = arableLand/landCount;
         switch (terrainType)
         {
@@ -406,18 +415,7 @@ public partial class Region : PopObject, ISaveable
     }
     void CheckHabitability()
     {
-        if (landCount > 0)
-        {
-            habitable = true;
-            if (!simManager.habitableRegions.Contains(this))
-            {
-                simManager.habitableRegions.Add(this);
-            }
-        }
-        else
-        {
-            habitable = false;
-        }
+        habitable = landCount > 0;
     }
     public void CountNaturalResources()
     {
@@ -580,18 +578,18 @@ public partial class Region : PopObject, ISaveable
     }
     public void SetTradeLink(Region newTradeLink)
     {
-        if (tradeLink != null && tradeLink.linkedRegions.Remove(this))
+        if (tradeLink != null && tradeLink.tradeLinkedRegions.Remove(this))
         {
             Region nextLink = tradeLink.tradeLink;
-            while (nextLink != null && nextLink.linkedRegions.Remove(this))
+            while (nextLink != null && nextLink.tradeLinkedRegions.Remove(this))
             {
                 nextLink = nextLink.tradeLink;
             }
         }        
-        if (newTradeLink != null && newTradeLink.linkedRegions.Add(this))
+        if (newTradeLink != null && newTradeLink.tradeLinkedRegions.Add(this))
         {
             Region nextLink = newTradeLink.tradeLink;
-            while (nextLink != null && nextLink.linkedRegions.Add(this))
+            while (nextLink != null && nextLink.tradeLinkedRegions.Add(this))
             {
                 nextLink = nextLink.tradeLink;
             }         
@@ -618,7 +616,7 @@ public partial class Region : PopObject, ISaveable
     }
     public float GetTradeIncome()
     {
-        tradeIncome = linkedRegions.Sum(link => link.baseWealth) * 0.2f;
+        tradeIncome = tradeLinkedRegions.Sum(link => link.baseWealth) * 0.2f;
         return tradeIncome;
     }
     

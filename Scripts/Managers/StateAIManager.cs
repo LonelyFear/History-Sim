@@ -15,7 +15,7 @@ public static class StateAIManager
     {
         state.declaredWar = false;
         
-        bool isStateIndependent = state.sovereignty == Sovereignty.INDEPENDENT || state.sovereignty == Sovereignty.REBELLIOUS;
+        bool isStateIndependent = state.sovereignty == Sovereignty.INDEPENDENT || state.rebellious;
 
         if (state.tech.industryLevel > 0 || Mathf.PosMod(state.id, RelationUpdates) == Mathf.PosMod(timeManager.ticks, RelationUpdates))
         {
@@ -131,7 +131,7 @@ public static class StateAIManager
                 // Rebels Defeat
                 foreach (State rebel in war.GetDefeatedStates())
                 {
-                    rebel.sovereignty = Sovereignty.PROVINCE;
+                    // TODO
                 }         
                 war.GetVictorWarLead().stability += Defines.CivilWarStabilityGain;      
                 break;
@@ -142,14 +142,14 @@ public static class StateAIManager
                 // Rebellious vassals break away
                 foreach (State state in war.participants)
                 {
-                    if (state.sovereignty == Sovereignty.REBELLIOUS) state.GetLiege().RemoveVassal(state);
+                    if (state.rebellious) state.GetLiege().RemoveVassal(state);
                 }
                 break;
             case War.WarGoal.WHITE_PEACE:
                 // Rebels rejoin country;
                 foreach (State state in war.participants)
                 {
-                    if (state.sovereignty == Sovereignty.REBELLIOUS) state.sovereignty = Sovereignty.PROVINCE;
+                    if (state.rebellious) state.sovereignty = Sovereignty.PROVINCE;
                 }
                 break;
         }    

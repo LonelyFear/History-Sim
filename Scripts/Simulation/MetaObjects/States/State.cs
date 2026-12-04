@@ -52,6 +52,7 @@ public partial class State : Polity, ISaveable
     [IgnoreMember] public HashSet<State> enemies = [];
     [Key(57)] public HashSet<ulong?> claimIds = [];
     [Key(59)] public bool ongoingRebellion = false;
+    [Key(62)] public bool rebellious = false;
     [Key(61)] public int tickIndependent = 0;
     [IgnoreMember] public HashSet<Region> claims = [];
     [IgnoreMember] public State occupier {get
@@ -197,12 +198,12 @@ public partial class State : Polity, ISaveable
             if (occupier.GetOverlord() == this.GetOverlord() && war.IsRebellion())
             {
                 war.RemoveParticipant(this);
-                if (occupier.sovereignty == Sovereignty.REBELLIOUS)
+                if (occupier.rebellious)
                 {
                     if (sovereignty != Sovereignty.INDEPENDENT)
                     {
                         // Rebel side
-                        sovereignty = Sovereignty.REBELLIOUS;
+                        rebellious = true;
                         // Switches side
                         war.AddParticipant(this, War.WarSide.AGRESSOR);                            
                     } 
@@ -210,7 +211,7 @@ public partial class State : Polity, ISaveable
                 else
                 {
                     // Government side
-                    sovereignty = Sovereignty.PROVINCE;                        
+                    rebellious = false;                   
                 }                 
             } 
             else
@@ -275,7 +276,7 @@ public partial class State : Polity, ISaveable
             // Starts a civil war
             State leadRebel = potentialRebels.PickRandom();
             leadRebel.LeaveAllWars();
-            leadRebel.sovereignty = Sovereignty.REBELLIOUS;
+            leadRebel.rebellious = true;
             War civilWar = ObjectManager.StartWar(leadRebel, War.WarGoal.REBEL_DESTROY, this, War.WarGoal.SUBDUE, War.WarGoal.POSESSION, $"{baseName} Civil War");
 
             foreach (State rebel in potentialRebels)
@@ -283,7 +284,7 @@ public partial class State : Polity, ISaveable
                 if (rebel == leadRebel) continue;
 
                 rebel.LeaveAllWars();
-                rebel.sovereignty = Sovereignty.REBELLIOUS;
+                rebel.rebellious = true;
                 civilWar.AddParticipant(rebel, War.WarSide.AGRESSOR);
             }
             _ = new DeclareWarEvent(leadRebel, this, civilWar);
@@ -398,9 +399,10 @@ public partial class State : Polity, ISaveable
             case Sovereignty.PUPPET:
                 displayColor = DiplomacyUtility.GetOverlord(this).color;
                 break;
-            case Sovereignty.REBELLIOUS:
-                displayColor = Utility.MultiColourLerp([DiplomacyUtility.GetOverlord(this).color, new Color(0, 0, 0)], 0.5f);
-                break;
+        }
+        if (rebellious)
+        {
+            displayColor = Utility.MultiColourLerp([DiplomacyUtility.GetOverlord(this).color, new Color(0, 0, 0)], 0.5f);
         }
     }
     public void AddRegion(Region region, bool includeClaim)
@@ -456,9 +458,9 @@ public partial class State : Polity, ISaveable
         if (sovereignty == Sovereignty.INDEPENDENT)
         {
             // Realms
-            newArmyPower = CalcArmyPower([this, ..vassals.Where(v => v.sovereignty != Sovereignty.REBELLIOUS)]);
+            newArmyPower = CalcArmyPower([this, ..vassals.Where(v => v.rebellious)]);
         } 
-        else if (sovereignty == Sovereignty.REBELLIOUS)
+        else if (rebellious)
         {
             // Rebellion Strength
             War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());
@@ -472,11 +474,11 @@ public partial class State : Polity, ISaveable
         {
             return alliance.armyPower;
         } 
-        if (sovereignty != Sovereignty.INDEPENDENT && sovereignty != Sovereignty.REBELLIOUS)
+        if (sovereignty != Sovereignty.INDEPENDENT && !rebellious)
         {
             return this.GetOverlord().armyPower;
         }
-        if (sovereignty == Sovereignty.REBELLIOUS)
+        if (rebellious)
         {
             War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());;
             if (rebellion.attackerLeader != this)
@@ -513,7 +515,6 @@ public partial class State : Polity, ISaveable
 }   
 public enum Sovereignty
 {
-    REBELLIOUS = 20,
     INDEPENDENT = 3,
     PUPPET = 2,
     COLONY = 1,

@@ -34,7 +34,7 @@ public class OceanGenerator
             while (frontier.Count > 0)
             {
                 Region region = frontier.Dequeue();
-                foreach (Region border in region.borderingRegions)
+                foreach (Region border in region.directBorderRegions)
                 {
                     if ((border.isWater || border.coastal) && border.ocean == null)
                     {

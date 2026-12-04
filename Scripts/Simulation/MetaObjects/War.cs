@@ -110,8 +110,9 @@ public partial class War : NamedObject
                 {
                     region.owner.AddClaim(region);
                 }
-            }              
+            }        
         }
+        if (IsRebellion()) state.rebellious = false;    
 
         participants.Remove(state);
     }
@@ -157,10 +158,10 @@ public partial class War : NamedObject
         dead = true;
         foreach (State state in participants.ToArray())
         {
-            if (state.sovereignty == Sovereignty.REBELLIOUS)
+            if (state.rebellious)
             {
-                if (state.GetLiege() != null) state.sovereignty = Sovereignty.PUPPET;
-                else state.sovereignty = Sovereignty.INDEPENDENT;
+                state.rebellious = false;
+                if (state.GetLiege() == null) state.sovereignty = Sovereignty.INDEPENDENT;
             }
             RemoveParticipant(state);
         }

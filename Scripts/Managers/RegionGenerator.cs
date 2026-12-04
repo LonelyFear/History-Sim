@@ -292,15 +292,15 @@ public class RegionGenerator
             if (region.tiles.Count < 4)
             {
                 // Loops over borders
-                foreach (Region border in region.borderingRegions.ToArray())
+                foreach (Region border in region.directBorderRegions.ToArray())
                 {
                     // Checks conditions
                     if (border.tiles.Count > 0 && border.tiles.Count < 20 && border.terrainType == region.terrainType)
                     {
                         // Removes references to us
-                        foreach (Region otherBorders in region.borderingRegions)
+                        foreach (Region otherBorders in region.directBorderRegions)
                         {
-                            otherBorders.borderingRegions.Remove(region);
+                            otherBorders.directBorderRegions.Remove(region);
                         }
 
                         // Merges us with border

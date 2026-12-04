@@ -12,7 +12,7 @@ static class DiplomacyUtility
     // Wars
     public static void JoinObligateWars(this State state)
     {
-        if (state.sovereignty == Sovereignty.REBELLIOUS) return;
+        if (state.rebellious) return;
 
         foreach (Alliance alliance in state.alliances)
         {

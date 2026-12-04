@@ -129,7 +129,7 @@ public partial class Alliance : Polity
         {
             foreach (State member in memberStates.ToArray())
             {
-               if (member.sovereignty != Sovereignty.REBELLIOUS) mp += member.manpower;
+               if (!member.rebellious) mp += member.manpower;
             }            
         } 
         else
@@ -204,7 +204,7 @@ public partial class Alliance : Polity
             size = 0;
             foreach (State state in memberStates)
             {
-                if (state.sovereignty != Sovereignty.REBELLIOUS)
+                if (!state.rebellious)
                 {
                     size += state.GetSize();
                 }
