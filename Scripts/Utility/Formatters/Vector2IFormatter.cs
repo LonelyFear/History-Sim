@@ -1,25 +1,31 @@
 using System;
 using Godot;
 using MessagePack;
-using MessagePack.Formatters;
-public class Vector2IFormatter : IMessagePackFormatter<Vector2I>
+public sealed partial class Vector2IFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Vector2I>
 {
-    public void Serialize(ref MessagePackWriter writer, Vector2I value, MessagePackSerializerOptions options)
+    public void Initialize(MessagePackFormatterResolver resolver)
     {
-        writer.WriteArrayHeader(2); // store as [x, y]
-        writer.WriteInt32(value.X);
-        writer.WriteInt32(value.Y);
-    }
-
-    public Vector2I Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+        throw new NotImplementedException();
+    }    
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Vector2I value)
     {
-        options.Security.DepthStep(ref reader);
-        var count = reader.ReadArrayHeader();
-        if (count != 2) throw new InvalidOperationException("Invalid Vector2I format");
+        var count = buffer.ReadArrayHeader(ref state);
+        if (count != 2) throw new MessagePackSerializationException("Invalid Vec2 array length.");
 
-        var x = reader.ReadInt32();
-        var y = reader.ReadInt32();
-        reader.Depth--;
-        return new Vector2I(x, y);
+        var x = buffer.ReadInt32();
+        var y = buffer.ReadInt32();
+        value = new Vector2I(x, y);
     }
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, Vector2I value)
+    {
+        buffer.WriteArrayHeader(2);
+        buffer.WriteInt32(value.X);
+        buffer.WriteInt32(value.Y);
+    }
+}
+
+public sealed partial class Vector2IFormatterFactory : MessagePackFormatterFactory
+{
+    public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+        => type == typeof(Vector2I) ? new Vector2IFormatter<TWriteBuffer, TReadBuffer>() : null;
 }

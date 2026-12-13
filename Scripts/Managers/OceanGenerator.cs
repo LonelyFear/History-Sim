@@ -7,8 +7,8 @@ using Godot;
 public class OceanGenerator
 {
     public SimManager simManager;
-    public const int SeaZonesX = 15;
-    public const int SeaZonesY = 10;
+    public const int SeaZonesX = 10;
+    public const int SeaZonesY = 5;
 
     public OceanGenerator(SimManager sim)
     {
@@ -34,7 +34,7 @@ public class OceanGenerator
             while (frontier.Count > 0)
             {
                 Region region = frontier.Dequeue();
-                foreach (Region border in region.directBorderRegions)
+                foreach (Region border in region.borderingRegions)
                 {
                     if ((border.isWater || border.coastal) && border.ocean == null)
                     {
@@ -43,14 +43,13 @@ public class OceanGenerator
                         if (border.coastal)
                         {
                             coastalRegions.Add(border);
-                        } else
+                        } 
+                        else
                         {
                             thisOcean.Add(border);
                         }
-                        
-
-                        frontier.Enqueue(border);
-                        thisOcean.Remove(border);
+                        if (!border.coastal) frontier.Enqueue(border);
+                        oceanRegions.Remove(border);
                     }
                 }
             }
@@ -86,7 +85,7 @@ public class OceanGenerator
             }
         }
 
-        oceanRegions = [..simManager.regionIds.Values.Where(r => r.isWater || r.coastal)];
+        oceanRegions = [..simManager.regionIds.Values.Where(r => r.isWater || (r.coastal && r.habitable))];
         //GD.Print(oceanRegions.Count);
         var partitioner = Partitioner.Create(oceanRegions); 
         Parallel.ForEach(partitioner, (region) =>
@@ -120,6 +119,18 @@ public class OceanGenerator
                 } 
             }
         });
+        var zoneParitioner = Partitioner.Create(simManager.seaZoneIds.Values);
+        Parallel.ForEach(zoneParitioner, (seaZone) =>
+        {
+            foreach (Region r in seaZone.regions)
+            {
+                foreach (Region border in r.borderingRegions)
+                {
+                    if (border.seaZone == null) continue;
+                    if (border.seaZone != seaZone && !seaZone.borderZones.Contains(border.seaZone)) seaZone.borderZones.Add(border.seaZone);
+                }
+            }
+        });    
         GD.Print("Sea Zone Generation Finished");
     }
 }

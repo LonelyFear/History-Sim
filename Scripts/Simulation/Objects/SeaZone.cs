@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MessagePack;
-
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 public class SeaZone : NamedObject
 {
     [IgnoreMember] Region _center;

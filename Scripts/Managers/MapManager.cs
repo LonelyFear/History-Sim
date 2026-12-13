@@ -260,16 +260,12 @@ public partial class MapManager : Node2D
     }
     public void UpdateRegionColor(Region region)
     {     
-        Color color = GetRegionColor(region, out (int,int) borderId, false);
-        Color? centralColor = GetRegionColor(region, out (int,int) _, true);;
+        Color color = GetRegionColor(region, out (int,int) borderId, true);
+        //Color? centralColor = GetRegionColor(region, out (int,int) _, true);
 
         foreach (Vector2I tilePos in region.tiles)
         {
             Color finalColor = color;
-            if (centralColor != null && region.owner?.capital == region)
-            {
-                finalColor = (Color)centralColor;
-            }
 
             int index = (tilePos.Y * worldSize.X) + tilePos.X;
             regionColors[index] = finalColor;     

@@ -23,8 +23,8 @@ public class TradeZoneMapMode : IMapMode
                 borderId = ((int)region.tradeZone.id, (int)region.tradeZone.id);
                 color = region.tradeZone.color;
             }
-            if (region.isTradeZoneCenter && isCenter) color = new Color("Yellow");
         }   
+        if (region.isTradeZoneCenter && isCenter) color = new Color("Yellow");
 
         if (IMapMode.selectionManager.IsRegionSelected())
         {

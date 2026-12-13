@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using MessagePack;
 using Godot;
 using System.Linq;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
 public partial class Ocean : NamedObject

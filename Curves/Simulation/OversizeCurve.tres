@@ -1,0 +1,7 @@
+[gd_resource type="Curve" format=3 uid="uid://bnw4gqdwvjy1s"]
+
+[resource]
+_data = [Vector2(0.75, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 10.582954, 0.0, 0, 0]
+point_count = 2
+metadata/_snap_enabled = true
+metadata/_snap_count = 20

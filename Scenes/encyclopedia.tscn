@@ -8,14 +8,10 @@
 [ext_resource type="PackedScene" uid="uid://bslwmll3j6xsk" path="res://Scenes/tab_manager.tscn" id="6_h8a6y"]
 [ext_resource type="PackedScene" uid="uid://5m67xih57d7m" path="res://Scenes/Encyclopedia/encyclopedia_main_menu.tscn" id="7_dur42"]
 
-[node name="Encyclopedia" type="CanvasLayer" unique_id=1230366444 node_paths=PackedStringArray("encyclopediaMenu", "mainMenu", "encyclopediaHolder", "closeEncyclopediaButton")]
+[node name="Encyclopedia" type="CanvasLayer" unique_id=1230366444]
 script = ExtResource("1_bh2h8")
 infoTabScene = ExtResource("2_wfklt")
 indexTabScene = ExtResource("3_spmns")
-encyclopediaMenu = NodePath("EncyclopediaHolder/TabManager")
-mainMenu = NodePath("EncyclopediaHolder/TabMargins/MainMenu")
-encyclopediaHolder = NodePath("EncyclopediaHolder")
-closeEncyclopediaButton = NodePath("EncyclopediaHolder/Panel/ExitEncyclopediaButton")
 
 [node name="EncyclopediaHolder" type="VBoxContainer" parent="." unique_id=369958947]
 visible = false
@@ -48,6 +44,7 @@ text = "Exit Encyclopedia"
 [node name="TabManager" parent="EncyclopediaHolder" unique_id=1800002365 node_paths=PackedStringArray("tabHolder") instance=ExtResource("6_h8a6y")]
 unique_name_in_owner = true
 layout_mode = 2
+tab_sizing = 1
 tabHolder = NodePath("../TabMargins")
 
 [node name="TabMargins" type="MarginContainer" parent="EncyclopediaHolder" unique_id=1559107716]

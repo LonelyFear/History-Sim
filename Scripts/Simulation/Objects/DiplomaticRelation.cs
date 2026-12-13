@@ -1,7 +1,7 @@
-using System;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
 public partial class DiplomaticRelations { 
@@ -13,7 +13,7 @@ public partial class DiplomaticRelations {
     [Key(5)] public ulong recipientId;
     [IgnoreMember] public State initiator;
     [IgnoreMember] public State recipient;
-    [IgnoreMember] public static TimeManager timeManager;
+    public static TimeManager timeManager;
     
     [IgnoreMember] object relationLock = new();
     public void ChangeOpinion(float value)

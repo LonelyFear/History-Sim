@@ -2,11 +2,11 @@ using System;
 using Vector2 = System.Numerics.Vector2;
 using Godot;
 using MessagePack;
-using MessagePack.Resolvers;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 public delegate void WorldgenFinished();
 [MessagePackObject(AllowPrivate = true)]
 [Serializable]
-public class WorldGenerator
+public partial class WorldGenerator
 {
     public const int HillThreshold = 800;
     public const int MountainThreshold = 2000;
@@ -15,7 +15,7 @@ public class WorldGenerator
     public const float MaxRainfall = 3500;
     public const float MinRainfall = 50;
     public const int WorldHeight = 10000;
-    [IgnoreMember] public static Vector2I BaseWorldSize { get; set; } = new Vector2I(360, 180);
+    public static Vector2I BaseWorldSize { get; set; } = new Vector2I(360, 180);
 
     [Key(0)]
     public Vector2I WorldSize { get; set; } = new Vector2I(360, 180) ;
@@ -151,16 +151,12 @@ public class WorldGenerator
     {
         //GD.Print(JsonSerializer.Serialize(BiomeMap, options));
         //GD.Print("Thing");
-        var resolver = CompositeResolver.Create(
-            [new Vector2IFormatter(), new ColorFormatter(), new NodePathFormatter(), new GDStringNameFormatter()],
-            [StandardResolver.Instance]
-        );
-
-        var moptions = MessagePackSerializerOptions.Standard.WithResolver(resolver).WithCompression(MessagePackCompression.Lz4Block);
+        var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
+        var options = new MessagePackSerializerOptions(factory);
         
         FileAccess save = FileAccess.Open($"{path}/terrain_data.pxsave", FileAccess.ModeFlags.Write);
         
-        GD.Print(save.StoreBuffer(MessagePackSerializer.Typeless.Serialize(this, moptions)));
+        GD.Print(save.StoreBuffer(MessagePackSerializer.Serialize(this, options)));
         //save.StoreLine(JsonSerializer.Serialize(this, options));
     }
     public static WorldGenerator LoadFromSave(string path)
@@ -170,19 +166,15 @@ public class WorldGenerator
             GD.PushError($"Save at path {path} not found");
             return null;
         }
-        var resolver = CompositeResolver.Create(
-            [new Vector2IFormatter(), new ColorFormatter(), new NodePathFormatter(), new GDStringNameFormatter()],
-            [StandardResolver.Instance]
-        );
+        var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
+        var options = new MessagePackSerializerOptions(factory);
 
-        var moptions = MessagePackSerializerOptions.Standard.WithResolver(resolver).WithCompression(MessagePackCompression.Lz4Block);
-       
         FileAccess save = FileAccess.Open($"{path}/terrain_data.pxsave", FileAccess.ModeFlags.Read);
         //GD.Print(save.GetAsText());
         WorldGenerator loaded = null;
         try
         {
-            loaded = MessagePackSerializer.Deserialize<WorldGenerator>(save.GetBuffer((long)save.GetLength()), moptions);
+            loaded = MessagePackSerializer.Deserialize<WorldGenerator>(save.GetBuffer((long)save.GetLength()), options);
             //loaded = JsonSerializer.Deserialize<WorldGenerator>(save.GetAsText(true), options);
             loaded?.InitAfterLoad();
         }
@@ -277,7 +269,7 @@ public class WorldGenerator
     }
 }
 [MessagePackObject(AllowPrivate = true)]
-public class Cell  
+public partial class Cell  
 {
     [Key(0)] public float januaryDaylight;
     [Key(1)] public float julyDaylight;

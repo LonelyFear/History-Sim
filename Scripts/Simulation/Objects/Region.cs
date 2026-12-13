@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Godot;
 using MessagePack;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
@@ -27,6 +28,7 @@ public partial class Region : PopObject, ISaveable
             return tradeZone?.center == this;
         }
     } 
+    [Key(54)] public float industrialWealth { get; set; }
     [Key(24)] public float baseWealth { get; set; }
     [Key(25)] public float wealth { get; set; }  
     [Key(31)] public float tradeIncome { get; set; } = 0;
@@ -56,7 +58,9 @@ public partial class Region : PopObject, ISaveable
 
     // Demographics
     [IgnoreMember] public List<Region> borderingRegions { get; set; } = [];
-    [IgnoreMember] public List<Region> directBorderRegions { get; set; } = [];
+    [IgnoreMember] public List<Region> connectedRegions { get; set; } = [];
+    [IgnoreMember] public List<Region> tradeBorderRegions { get; set; } = [];
+    //[IgnoreMember] public List<Region> borderingRegions { get; set; } = [];
     [IgnoreMember] Dictionary<Region, List<Region>> regionPaths = [];
 
     // Buildings
@@ -169,18 +173,17 @@ public partial class Region : PopObject, ISaveable
     [Key(41)] public bool frontier { get; set; }
     [IgnoreMember] public float arableLand { get; set; }
 
-    [Key(42)] public const int populationDensity = 500;
-    [Key(43)] public long maxPopulation 
+    public const int populationDensity = 500;
+    [IgnoreMember] public long maxPopulation 
     {
         get
         {
             float techBonus = 1f + (tech.societyLevel/4f);
-            float indBonus = 1f + (tech.industryLevel/10f);
 
-            int additionalPopulation = (int)((tradeIncome + taxIncome) * arableLand * 2f) ;
+            int additionalPopulation = (int)((tradeIncome + taxIncome) * arableLand) ;
             int baseMaxPopulation = (int)(populationDensity * arableLand);
 
-            int newMaxPopulation = Mathf.RoundToInt(((baseMaxPopulation * techBonus) + additionalPopulation) * indBonus);
+            int newMaxPopulation = Mathf.RoundToInt((baseMaxPopulation * techBonus) + additionalPopulation);
 
             return newMaxPopulation;
         }
@@ -194,7 +197,7 @@ public partial class Region : PopObject, ISaveable
             return seaZone?.center == this;
         }
     }
-
+    [IgnoreMember] public bool isSeaRoute = false;
     public override void PrepareForSave()
     {
         base.PrepareForSave();
@@ -291,28 +294,61 @@ public partial class Region : PopObject, ISaveable
                     Tile border = simManager.tiles[nPos.X, nPos.Y];
                     Region borderRegion = ObjectManager.GetRegion(border.regionId);
                     
-                    AddBorder(borderRegion);   
-                    directBorderRegions.Add(borderRegion);
+                    if (!borderingRegions.Contains(borderRegion) && borderRegion != this) borderingRegions.Add(borderRegion);   
                     if (!isWater && !coastal) coastal = borderRegion.isWater;                     
                 }
             }
         }
     }
-    public void GetNavalBorders()
+    public void GetConnections()
     {
-        if (seaZone != null && (coastal || seaZone.center == this)){
-            foreach (Region zoneCoast in seaZone.coastalRegions)
+        connectedRegions = [..borderingRegions];
+        if (!coastal) return;
+
+        Queue<Region> frontier = new();
+        frontier.Enqueue(this);
+
+        HashSet<Region> checkedRegions = [];
+        while (frontier.Count > 0)
+        {
+            Region region = frontier.Dequeue();
+            foreach (Region border in region.borderingRegions)
             {
-                if (zoneCoast.ocean == ocean) AddBorder(zoneCoast);
+                if (!checkedRegions.Contains(border) && border.ocean == ocean && border.gridPos.WrappedDistanceSquared(gridPos, worldSize) < 144)
+                {
+                    frontier.Enqueue(border);
+                    checkedRegions.Add(border);
+                    if (border.coastal && border != this) connectedRegions.Add(border);
+                } 
             }
         }
     }
-    public void AddBorder(Region region)
+    public void GetTradeBorders()
     {
-        if (region != null && region != this && !borderingRegions.Contains(region))
+        if (habitable || isSeaZoneCenter) tradeBorderRegions.AddRange(borderingRegions);
+        if (seaZone == null || (!coastal && !isSeaZoneCenter)) return;
+
+        List<SeaZone> checkedZones = [seaZone];
+        if (isSeaZoneCenter)
         {
-            borderingRegions.Add(region);
-        }        
+            checkedZones = [..seaZone.borderZones];
+        }
+        List<Region> path;
+        foreach (SeaZone zone in checkedZones)
+        {
+            path = GetSeaPath(this, zone.center, 100);
+            foreach (Region seaRoute in path)
+            {
+                foreach (Region border in seaRoute.borderingRegions)
+                {
+                    if (path.Contains(border))
+                    {
+                        seaRoute.tradeBorderRegions.Add(border);
+                        border.isSeaRoute = true;
+                    } 
+                }
+            }            
+        }
     }
     public void RemoveBorder(Region region)
     {
@@ -438,6 +474,7 @@ public partial class Region : PopObject, ISaveable
     }
     public void RandomStateFormation()
     {
+        if (TimeManager.GetMonth(timeManager.ticks) != Mathf.PosMod(id, TimeManager.TicksPerYear)) return;
         if (rng.NextSingle() < Defines.RandomStateFormationChance * (tech.societyLevel + 1) && population > 500)
         {
             ObjectManager.CreateState(this);
@@ -473,9 +510,9 @@ public partial class Region : PopObject, ISaveable
         long attackerPower;
         attackerPower = owner.armyPower;
 
-        if (Battle.CalcBattle(target, attackerPower, 2000))
+        if (Battle.CalcBattle(target, attackerPower, 3000))
         {
-            if (directBorderRegions.Contains(target))
+            if (borderingRegions.Contains(target))
             {
                 owner.AddRegion(target, true);
                 return;
@@ -483,7 +520,7 @@ public partial class Region : PopObject, ISaveable
             if (target.pops.Count > 0)
             {
                 // Checks if we can aggregate colonies
-                foreach (Region adjacency in target.directBorderRegions)
+                foreach (Region adjacency in target.borderingRegions)
                 {
                     if (adjacency.owner?.GetOverlord() == owner.GetOverlord())
                     {
@@ -529,6 +566,9 @@ public partial class Region : PopObject, ISaveable
     public void CalcBaseWealth()
     {
         baseWealth = population * 0.005f;
+        industrialWealth = population * 0.01f * (tech.industryLevel/4f);
+
+        baseWealth += industrialWealth;
     }
     public void LinkTrade()
     {
@@ -536,7 +576,7 @@ public partial class Region : PopObject, ISaveable
         Region selectedLink = null;
         bool highestLocalTradeWeight = true;
 
-        foreach (Region potentialLink in borderingRegions)
+        foreach (Region potentialLink in connectedRegions)
         {
             if (potentialLink.tradeWeight >= tradeWeight) highestLocalTradeWeight = false;
 
@@ -596,23 +636,23 @@ public partial class Region : PopObject, ISaveable
         }        
         tradeLink = newTradeLink;       
     }
-    public void GetTaxIncome()
+    public void GetInvestment()
     {
         if (owner == null)
         {
             taxIncome = 0;
             return;
         } 
-        State taxingState = owner?.GetRealm() == null ? owner : owner.GetRealm().leadState;
-        Polity taxingPolity = owner?.GetPolity();
+        State taxingState = owner.GetOverlord();
+        Polity taxingPolity = owner.GetPolity();
 
-        float distributedTaxes = taxingPolity.baseWealth * taxingState.taxRate;
+        float distributedTaxes = taxingPolity.baseWealth * taxingState.investmentRate;
         if (taxingState.capital == this)
         {
             taxIncome = distributedTaxes * 0.1f;
             return;
         }
-        taxIncome = (distributedTaxes * 0.9f)/taxingPolity.regions.Count;
+        taxIncome = distributedTaxes * 0.9f/taxingPolity.regions.Count;
     }
     public float GetTradeIncome()
     {
@@ -637,7 +677,11 @@ public partial class Region : PopObject, ISaveable
             // If the region is linked
             if (nextRegion != null)
             {
-                if (!currentRegion.directBorderRegions.Contains(nextRegion)) multiplier -= 1f/Defines.MaxTradeWeightDepth * 2;
+                if (!currentRegion.borderingRegions.Contains(nextRegion))
+                {
+                    float distance = nextRegion.gridPos.WrappedDistance(currentRegion.gridPos, worldSize);
+                    multiplier -= 1f/Defines.MaxTradeWeightDepth * distance;
+                } 
                 tradeWeights.Add(nextRegion.GetBaseTradeWeight() * multiplier * nextRegion.fertility);
             }
             currentRegion = nextRegion;
@@ -677,7 +721,7 @@ public partial class Region : PopObject, ISaveable
 
             if (!regionPaths.TryGetValue(tradeZoneCenter, out List<Region> path))
             {
-                path = GetPath(this, tradeZoneCenter, true, Defines.MaxTradeRouteLength);
+                path = GetTradePath(this, tradeZoneCenter, Defines.MaxTradeRouteLength);
 
                 regionPaths[tradeZoneCenter] = path;
                 tradeZoneCenter.regionPaths[this] = path;
@@ -762,25 +806,19 @@ public partial class Region : PopObject, ISaveable
         }
         return migrateable && habitable;
     }
-    public Region PickRandomBorder(bool mustBeLiveable = false)
+    public Region PickRandomConnection(bool mustBeLiveable = false)
     {
-        int index = rng.Next(0, borderingRegions.Count); 
-        Region region = borderingRegions[index];
-        if (mustBeLiveable)
-        {
-            while (!region.habitable)
-            {
-                index = rng.Next(0, borderingRegions.Count);
-                region = borderingRegions[index];
-            }
-        }
-        return region;
+        List<Region> regionsChecked = connectedRegions;
+        if (mustBeLiveable) regionsChecked = [..connectedRegions.Where(r => r.habitable)];
+
+        if (regionsChecked.Count == 0) return null;
+        return regionsChecked.PickRandom();
     }
     public IEnumerable<Pop> GetLinkedPops()
     {
         List<Pop> linkedPops = [..pops];
         
-        foreach (Region region in borderingRegions)
+        foreach (Region region in connectedRegions)
         {
             foreach (Pop pop in region.pops.ToArray())
             {
@@ -837,7 +875,15 @@ public partial class Region : PopObject, ISaveable
 
         return desc;        
     }
-    public static List<Region> GetPath(Region start, Region target, bool mustBeInhabited = false, int maxDist = -1)
+    public static List<Region> GetTradePath(Region start, Region target, int maxDist = -1)
+    {
+        return GetPath(start, target, maxDist, "border", true, true);
+    }
+    public static List<Region> GetSeaPath(Region start, Region target, int maxDist = -1)
+    {
+        return GetPath(start, target, maxDist, "border", false, false, true);
+    }
+    public static List<Region> GetPath(Region start, Region target, int maxDist = -1, string graph = "", bool mustBeHabitable = false, bool mustBeInhabited = false, bool mustBeWater = false)
     {
         PriorityQueue<Region, float> frontier = new();
         Dictionary<Region, float> costSoFar = [];
@@ -853,14 +899,22 @@ public partial class Region : PopObject, ISaveable
         {
             Region current = frontier.Dequeue();
 
-            if (current == target || (maxDist > 0 && Heuristic(start, target) > Mathf.Pow(maxDist * 4, 2)))
+            if (current == target || (maxDist > 0 && Heuristic(start, target) > Mathf.Pow(maxDist, 2)))
             {
                 break;
             }
 
-            foreach (Region next in current.borderingRegions)
+            List<Region> borderArray = graph switch
             {
-                if (next == null || !next.habitable || (mustBeInhabited && next.population < 1))
+                "trade" => current.tradeBorderRegions,
+                "connection" => current.connectedRegions,
+                _ => current.borderingRegions,
+            };
+
+            foreach (Region next in borderArray)
+            {
+                if (next == null || (mustBeInhabited && next.population < 1 && next.habitable) || (mustBeWater && !next.isWater)
+                || (mustBeHabitable && !next.habitable))
                 {
                     continue;
                 }
@@ -891,6 +945,6 @@ public partial class Region : PopObject, ISaveable
 
     static float Heuristic(Region source, Region target)
     {
-        return source.centerPos.DistanceSquaredTo(target.centerPos);
+        return source.gridPos.WrappedDistanceSquared(target.gridPos, source.worldSize);
     }
 }   

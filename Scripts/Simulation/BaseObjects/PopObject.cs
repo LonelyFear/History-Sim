@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MessagePack;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
-[Union(0, typeof(Culture))]
-[Union(1, typeof(Region))]
-[Union(2, typeof(Polity))]
+[UnionTag<Culture>(0)]
+[UnionTag<Region>(1)]
 [MessagePackObject]
 public abstract class PopObject : NamedObject
 {

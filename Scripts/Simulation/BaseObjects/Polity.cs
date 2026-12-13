@@ -1,30 +1,29 @@
-using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
-[Union(0, typeof(State))]
-[Union(1, typeof(Alliance))]
-[MessagePackObject(AllowPrivate = true)]
+[UnionTag<State>(0)]
+[UnionTag<Alliance>(1)]
+[MessagePackObject(false)]
 public abstract partial class Polity : PopObject
 {
     // Military
-    [Key(17)] public int manpower { get; set; }
-    [Key(18)] public int armyPower { get; set; }
+    [Key(16)] public int manpower { get; set; }
+    [Key(17)] public int armyPower { get; set; }
     // Political
-    [Key(19)] public int occupiedLand { get; set; }
+    [Key(18)] public int occupiedLand { get; set; }
     [IgnoreMember] public HashSet<State> borderingStates { get; set; } = [];
     [IgnoreMember] public HashSet<State> adjacentStates { get; set; } = [];
     // Economy
-    [Key(23)] public float totalWealth { get; set; }
-    [Key(-1)] public float baseWealth { get; set; }
+    [Key(19)] public float totalWealth { get; set; }
+    [Key(20)] public float baseWealth { get; set; }
     [IgnoreMember] public HashSet<Region> regions = [];
-    [Key(24)] public HashSet<ulong> regionIds { get; set; } = [];
-    [Key(-2)] public Tech tech;
+    [Key(21)] public HashSet<ulong> regionIds { get; set; } = [];
+    [Key(22)] public Tech tech;
     
     public override void PrepareForSave()
     {
@@ -72,7 +71,7 @@ public abstract partial class Polity : PopObject
                     }
 
                     // Extends our border with the state
-                    if (region.directBorderRegions.Contains(border)) adjacentStates.Add(border.owner);
+                    //if (region.borderingRegions.Contains(border)) adjacentStates.Add(border.owner);
 
                     State[] statesToEvaluate = [border.owner, border.owner.GetLiege()];
                     foreach (State state in statesToEvaluate)

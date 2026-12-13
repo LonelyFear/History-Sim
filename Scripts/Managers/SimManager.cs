@@ -6,12 +6,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using MessagePack;
-using MessagePack.Resolvers;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
 using FileAccess = Godot.FileAccess;
 using PixelHistory.Objects.Wars;
-
 public enum RegionStyle
 {
     Square,
@@ -49,7 +48,7 @@ public class SimManager
     public Tile[,] tiles; 
 
     // Map
-    [IgnoreMember] public static Vector2I worldSize;
+    public static Vector2I worldSize;
     [IgnoreMember] public WorldGenerator worldGenerator;
     [IgnoreMember] public MapManager mapManager;
 
@@ -87,8 +86,8 @@ public class SimManager
     [IgnoreMember] public double totalStepTime;
 
     // Constants
-    [IgnoreMember] public static RegionStyle regionStyle = RegionStyle.Square;
-    [IgnoreMember] public const int RegionGlobalWidth = 16;
+    public static RegionStyle regionStyle = RegionStyle.Square;
+    public const int RegionGlobalWidth = 16;
 
     // Performance
     [IgnoreMember] public Dictionary<string, double> stepPerformanceInfo = new(){
@@ -127,12 +126,8 @@ public class SimManager
 
         tick = timeManager.ticks;
 
-        var resolver = CompositeResolver.Create(
-            [new Vector2IFormatter(), new ColorFormatter()],
-            [StandardResolverAllowPrivate.Instance]
-        );
-
-        var options = MessagePackSerializerOptions.Standard.WithResolver(resolver).WithCompression(MessagePackCompression.Lz4BlockArray);
+        var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
+        var options = new MessagePackSerializerOptions(factory);
 
         FileAccess simSave = FileAccess.Open($"{path}/sim_data.pxsave", FileAccess.ModeFlags.Write);
         simSave.StoreBuffer(MessagePackSerializer.Serialize(this, options));
@@ -180,12 +175,9 @@ public class SimManager
             GD.PushError($"Save at path {path} not found");
             return null;
         }
-        var resolver = CompositeResolver.Create(
-            [new Vector2IFormatter(), new ColorFormatter()],
-            [StandardResolverAllowPrivate.Instance]
-        );
-        var options = MessagePackSerializerOptions.Standard.WithResolver(resolver).WithCompression(MessagePackCompression.Lz4BlockArray);
-        //FileAccess save = FileAccess.Open($"{path}/sim_data.pxsave", FileAccess.ModeFlags.Read);
+        var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
+        var options = new MessagePackSerializerOptions(factory);
+
         SimManager sim = MessagePackSerializer.Deserialize<SimManager>(FileAccess.GetFileAsBytes($"{path}/sim_data.pxsave"), options);
 
         // Loads Sim Stuffs
@@ -216,7 +208,7 @@ public class SimManager
             r.LoadFromSave();
             r.LoadStats();
         });
-        CalcBorderingRegions();
+        foreach (Region region in regionIds.Values) region.GetBorderingRegions();
 
         statesIds.Values.ToList().ForEach(r => r.LoadFromSave());
         cultureIds.Values.ToList().ForEach(r => r.LoadFromSave());
@@ -250,22 +242,6 @@ public class SimManager
                     }
                 }
             }
-        }
-    }
-    public void CalcBorderingRegions()
-    {
-        foreach (var pair in regionIds)
-        {
-            Region region = pair.Value;
-            region.GetBorderingRegions();
-
-            foreach (Region r in region.borderingRegions)
-            {
-                if (r.habitable || region.habitable && !paintedRegions.Contains(region))
-                {
-                    paintedRegions.Add(region);
-                }                
-            }         
         }
     }
     void AssignSimManager()
@@ -321,16 +297,17 @@ public class SimManager
             RegionGenerator regionGen = new(this);
             regionGen.GenerateRegions();
 
-            CalcBorderingRegions();
+            foreach (Region region in regionIds.Values) region.GetBorderingRegions();
 
             OceanGenerator oceanGenerator = new(this);
             oceanGenerator.GenerateOceans();
         }
         foreach (Region region in regionIds.Values)
         {
-            region.GetNavalBorders();
-            if (region.habitable) tickedRegions.Add(region);
+            region.GetTradeBorders();
+            region.GetConnections();
         }
+        foreach (Region region in regionIds.Values) if (region.habitable) tickedRegions.Add(region);
         simHolder.InvokeEvent();
 
         StartSimulation();
@@ -501,7 +478,7 @@ public class SimManager
                 region.GetTradeWeight();
 
                 // Tax Income
-                region.GetTaxIncome();
+                region.GetInvestment();
                 // Base Trade Income
                 region.GetTradeIncome();
             });
@@ -558,7 +535,7 @@ public class SimManager
                     }
                     if (region.border)
                     {
-                        Region target = region.directBorderRegions.PickRandom(rng);
+                        Region target = region.borderingRegions.PickRandom(rng);
                         region.MilitaryConquest(target);
                     }
                 }  

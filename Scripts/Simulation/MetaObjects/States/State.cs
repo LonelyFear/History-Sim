@@ -5,55 +5,55 @@ using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Diplomacy;
 using PixelHistory.Objects.Wars;
-using System.Runtime.InteropServices;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 namespace PixelHistory.Objects.States.Base;
 [MessagePackObject(AllowPrivate = true)]
 
 public partial class State : Polity, ISaveable
 {
-    [Key(25)] public string baseName = "Nation";
-    [Key(27)] public string leaderTitle { get; set; } = "King";
-    [Key(29)] public Color displayColor;
-    [Key(30)] public Color capitalColor;
-    [Key(31)] public bool capitualated = false;
+    [Key(50)] public string baseName = "Nation";
+    [Key(23)] public string leaderTitle { get; set; } = "King";
+    [Key(24)] public Color displayColor;
+    [Key(25)] public Color capitalColor;
+    [Key(26)] public bool capitualated = false;
 
-    [Key(58)] public GovernmentType government { get; set; } = GovernmentType.AUTOCRACY;
-    [Key(32)] public SuccessionType successionType { get; set; } = SuccessionType.ARISTOCRATIC;
+    [Key(27)] public GovernmentType government { get; set; } = GovernmentType.AUTOCRACY;
+    [Key(28)] public SuccessionType successionType { get; set; } = SuccessionType.ARISTOCRATIC;
     
     // Taxes & Wealth
-    [Key(33)] public float mobilizationRate { get; set; } = 0.3f;
-    [Key(34)] public float taxRate { get; set; } = 0.3f;
+    [Key(29)] public float mobilizationRate { get; set; } = 0.3f;
+    [Key(30)] public float investmentRate { get; set; } = 0.5f;
     //[Key(37)] public float tributeRate { get; set; } = 0.1f;
 
-    [Key(38)] public Sovereignty sovereignty = Sovereignty.INDEPENDENT;
+    [Key(31)] public Sovereignty sovereignty = Sovereignty.INDEPENDENT;
     // Government   
-    [Key(42)] public List<ulong?> characterIds = [];
-    [Key(43)] public float stability = 1;
-    [Key(45)] public uint timeAsVassal = 0;
+    [Key(32)] public List<ulong?> characterIds = [];
+    [Key(33)] public float stability = 1;
+    [Key(34)] public uint timeAsVassal = 0;
     [IgnoreMember] Curve collapseChanceCurve = GD.Load<Curve>("res://Curves/Simulation/CollapseChanceCurve.tres");
     // Reference IDs
-    [Key(46)] ulong? lastLeaderId = null;
-    [Key(47)] ulong? leaderId = null;
-    [Key(48)] ulong? rulingPopId;
-    [Key(49)] ulong? capitalId;
-    [Key(50)] public List<ulong> relationIds { get; set; } = [];
+    [Key(35)] ulong? lastLeaderId = null;
+    [Key(36)] ulong? leaderId = null;
+    [Key(37)] ulong? rulingPopId;
+    [Key(38)] ulong? capitalId;
+    [Key(39)] public List<ulong> relationIds { get; set; } = [];
     [IgnoreMember] public Dictionary<State, DiplomaticRelations> relations { get; set; } = [];
-    [Key(51)] public Dictionary<ulong, War.WarSide> warIds { get; set; } = [];
+    [Key(40)] public Dictionary<ulong, War.WarSide> warIds { get; set; } = [];
     [IgnoreMember] public Dictionary<War, War.WarSide> wars { get; set; } = [];
-    [Key(52)] public ulong? liegeId {get; set; } = null;
-    [Key(60)] public ulong? lastLiegeId {get; set; } = null;
-    [Key(53)] public List<ulong?> allianceIds = [];
+    [Key(41)] public ulong? liegeId {get; set; } = null;
+    [Key(42)] public ulong? lastLiegeId {get; set; } = null;
+    [Key(43)] public List<ulong?> allianceIds = [];
     [IgnoreMember] public List<Alliance> alliances = [];
-    [Key(54)] public HashSet<ulong?> vassalIds { get; set; } = [];
+    [Key(44)] public HashSet<ulong?> vassalIds { get; set; } = [];
     [IgnoreMember] public HashSet<State> vassals = [];
 
-    [Key(56)] public HashSet<ulong?> enemyIds = [];
+    [Key(45)] public HashSet<ulong?> enemyIds = [];
     [IgnoreMember] public HashSet<State> enemies = [];
-    [Key(57)] public HashSet<ulong?> claimIds = [];
-    [Key(59)] public bool ongoingRebellion = false;
-    [Key(62)] public bool rebellious = false;
-    [Key(61)] public int tickIndependent = 0;
+    [Key(46)] public HashSet<ulong?> claimIds = [];
+    [Key(47)] public bool ongoingRebellion = false;
+    [Key(48)] public bool rebellious = false;
+    [Key(49)] public int tickIndependent = 0;
     [IgnoreMember] public HashSet<Region> claims = [];
     [IgnoreMember] public State occupier {get
         {
@@ -125,7 +125,7 @@ public partial class State : Polity, ISaveable
         } 
     }
     [IgnoreMember] public bool declaredWar = false;
-
+    
     public override void PrepareForSave()
     {
         base.PrepareForSave();
@@ -449,8 +449,13 @@ public partial class State : Polity, ISaveable
             pop += state.population;
             techSum += state.regions.Sum(r => r.tech.societyLevel);               
         }
-        float basePower = 0.25f * (techSum/size) * (wealth/(size * 5f));
-        return 1 + Mathf.FloorToInt(basePower);
+        float avgTech = 1 + techSum/size;
+        float basePower = Mathf.Sqrt(wealth * size) * Mathf.Pow(avgTech, 1.5f)/1000;
+        return Mathf.FloorToInt(Mathf.Lerp(Mathf.Max(basePower, 0), 0, size/GetMaxSize(avgTech, wealth)));
+    }
+    public static int GetMaxSize(float techAverage, float wealth){
+        float maxSize = techAverage * (Mathf.Log(wealth)/Mathf.Log(10));
+        return 3 + Mathf.FloorToInt(maxSize);
     }
     public override int GetArmyPower()
     {

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Godot;
 using MessagePack;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
+
 [MessagePackObject(AllowPrivate = true)]
 public partial class TradeZone : NamedObject
 {

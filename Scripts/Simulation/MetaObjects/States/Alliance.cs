@@ -1,24 +1,22 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.Serialization;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
-using PixelHistory.Objects.Wars;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
 // Alliances
 // Versatile, can represent unions and realms. Use this class for anything involving collections of states
 public partial class Alliance : Polity
 {
-    [Key(25)] public AllianceType type;
-    [Key(26)] ulong? leadStateId;
-    [Key(27)] public bool exclusive = true;
+    [Key(23)] public AllianceType type;
+    [Key(24)] ulong? leadStateId;
+    [Key(25)] public bool exclusive = true;
 
     // References
-    [Key(28)] List<ulong> memberStateIds = [];
+    [Key(26)] List<ulong> memberStateIds = [];
     [IgnoreMember] public List<State> memberStates = [];
 
     // Reference Variables

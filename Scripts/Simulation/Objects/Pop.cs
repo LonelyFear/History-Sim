@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.Serialization;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Diplomacy;
-using Sovereignty = PixelHistory.Objects.States.Base.Sovereignty;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
 public partial class Pop
@@ -16,7 +15,7 @@ public partial class Pop
     [Key(4)] public int dependents { get; set; } = 0;
 
     [Key(5)] public float baseBirthRate { get; set; } = 0.31f;
-    [Key(6)] public float baseDeathRate { get; set; } = 0.29f;
+    [Key(6)] public float baseDeathRate { get; set; } = 0.30f;
 
     [Key(7)] public float targetDependencyRatio { get; set; } = 0.6f;
     [Key(8)] public float netIncome { get; set; } = 0f;
@@ -83,7 +82,7 @@ public partial class Pop
             _region = value;
         }
     }
-    [IgnoreMember] static FastNoiseLite cultureNoise = new();
+    static FastNoiseLite cultureNoise = new();
     [IgnoreMember] public readonly object locker = new();
     
     public void ChangePopulation(int wfChange, int dpChange)
@@ -290,7 +289,7 @@ public partial class Pop
         // If the pop migrates
         if (rng.NextSingle() > migrateChance) return;
 
-        Region target = region.PickRandomBorder();
+        Region target = region.PickRandomConnection();
 
         bool socialClassAllows = true;
 

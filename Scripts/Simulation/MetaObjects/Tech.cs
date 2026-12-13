@@ -1,5 +1,7 @@
 using Godot;
 using MessagePack;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
+
 [MessagePackObject]
 public struct Tech
 {

@@ -3,7 +3,7 @@ using MessagePack;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.Wars;
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 public class DeclareWarEvent : HistoricalEvent
 {
     public DeclareWarEvent(){}

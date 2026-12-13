@@ -1,6 +1,5 @@
-using System;
 using System.Collections.Generic;
-using System.Net.Quic;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 using Godot;
 using MessagePack;
 using PixelHistory.Objects.States.Base;
@@ -8,11 +7,11 @@ using PixelHistory.Objects.States.Base;
 public partial class Character : NamedObject
 {
     // Constants
-    [IgnoreMember] public const int OldAgeYear = 50;
-    [IgnoreMember] public const float OldAgeDeathChance = 0.05f;
-    [IgnoreMember] public static readonly float MonthlyOldAgeDeathChance = 1f - Mathf.Pow(1f - OldAgeDeathChance, 0.0833f);
+    public const int OldAgeYear = 50;
+    public const float OldAgeDeathChance = 0.05f;
+    public static readonly float MonthlyOldAgeDeathChance = 1f - Mathf.Pow(1f - OldAgeDeathChance, 0.0833f);
     // Ignored Members   
-    [IgnoreMember] public static SimManager sim;
+    public static SimManager sim;
 
     // Character Stats
     [Key(7)] public string firstName;

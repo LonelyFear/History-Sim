@@ -19,7 +19,7 @@ public class Battle{
         double attackPower = Mathf.Round(baseAttackerPower * Mathf.Lerp(0.5, 1.5, NamedObject.rng.NextDouble()));
         double defendPower = Mathf.Round(baseDefenderPower * Mathf.Lerp(0.5, 1.5, NamedObject.rng.NextDouble()));
 
-        foreach (Region border in site.directBorderRegions)
+        foreach (Region border in site.borderingRegions)
         {
             if (border.owner != null && site.owner != null && site.owner.enemies.Contains(border.owner))
             {

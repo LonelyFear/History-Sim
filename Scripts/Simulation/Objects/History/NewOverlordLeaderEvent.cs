@@ -1,7 +1,7 @@
 using MessagePack;
 using PixelHistory.Objects.States.Base;
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 public class NewOverlordLeaderEvent : HistoricalEvent
 {
     public NewOverlordLeaderEvent(){}

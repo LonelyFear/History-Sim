@@ -31,15 +31,15 @@ public partial class EncyclopediaManager : CanvasLayer
 	{
         BaseEncyclopediaTab.encyclopediaManager = this;
 
-		simHolder.simStartEvent += OnSimStart;
-		encyclopediaMenu.TabClosePressed += CloseTab;
-		closeEncyclopediaButton.Pressed += CloseEncyclopedia;
-		mainMenu.text.MetaClicked += OnMetaClicked;
-
 		encyclopediaMenu = GetNode<TabManager>("%TabManager");
 		mainMenu = GetNode<EncyclopediaMainMenu>("%MainMenu");
 		encyclopediaHolder = GetNode<Control>("EncyclopediaHolder");
 		closeEncyclopediaButton = GetNode<Button>("%ExitEncyclopediaButton");
+
+		simHolder.simStartEvent += OnSimStart;
+		encyclopediaMenu.TabClosePressed += CloseTab;
+		closeEncyclopediaButton.Pressed += CloseEncyclopedia;
+		mainMenu.text.MetaClicked += OnMetaClicked;
     }
 	public void OnSimStart()
 	{

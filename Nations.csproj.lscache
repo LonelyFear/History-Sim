@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -20,17 +20,17 @@ BaseOutputPath=<PATH>.godot/mono/temp/bin/
 DebugSymbols=true
 HotReloadBrowserToolsEnabled=false
 IntermediateOutputPath=<PATH>.godot/mono/temp/obj/Debug/
-MaxSupportedLangVersion=12.0
+MaxSupportedLangVersion=14.0
 Optimize=false
 OutputType=Library
 ProjectAssetsFile=<PATH>.godot/mono/temp/obj/project.assets.json
 RootNamespace=Nations
-TargetFramework=net8.0
+TargetFramework=net10.0
 TargetFrameworkIdentifier=.NETCoreApp
-TargetFrameworkVersion=v8.0
+TargetFrameworkVersion=v10.0
 TargetPath=<PATH>.godot/mono/temp/bin/Debug/Nations.dll
 TargetRefPath=<PATH>.godot/mono/temp/obj/Debug/ref/Nations.dll
-TemporaryDependencyNodeTargetIdentifier=net8.0
+TemporaryDependencyNodeTargetIdentifier=net10.0
 
 [commandLineArguments]
 /noconfig
@@ -40,9 +40,10 @@ TemporaryDependencyNodeTargetIdentifier=net8.0
 /fullpaths
 /nostdlib+
 /errorreport:prompt
-/warn:8
-/define:GODOT;GODOT_WINDOWS;GODOT_PC;GODOT4;GODOT4_7;GODOT4_7_0;GODOT4_OR_GREATER;GODOT4_0_OR_GREATER;GODOT4_1_OR_GREATER;GODOT4_2_OR_GREATER;GODOT4_3_OR_GREATER;GODOT4_4_OR_GREATER;GODOT4_5_OR_GREATER;GODOT4_6_OR_GREATER;GODOT4_7_OR_GREATER;GODOT4_7_0_OR_GREATER;TRACE;DEBUG;TOOLS;NET;NET8_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
+/warn:10
+/define:GODOT;GODOT_WINDOWS;GODOT_PC;GODOT4;GODOT4_8;GODOT4_8_0;GODOT4_OR_GREATER;GODOT4_0_OR_GREATER;GODOT4_1_OR_GREATER;GODOT4_2_OR_GREATER;GODOT4_3_OR_GREATER;GODOT4_4_OR_GREATER;GODOT4_5_OR_GREATER;GODOT4_6_OR_GREATER;GODOT4_7_OR_GREATER;GODOT4_8_OR_GREATER;GODOT4_8_0_OR_GREATER;TRACE;DEBUG;TOOLS;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
 /highentropyva+
+/features:"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated"
 /debug+
 /debug:portable
 /filealign:512
@@ -53,12 +54,12 @@ TemporaryDependencyNodeTargetIdentifier=net8.0
 /warnaserror-
 /utf8output
 /deterministic+
-/langversion:12.0
+/langversion:14.0
 /warnaserror+:NU1605,SYSLIB0011
 
 [sourceFiles]
 .godot/mono/temp/obj/Debug/
- .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
+ .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Nations.AssemblyInfo.cs
 Scripts/
  Interfaces/ISaveable.cs
@@ -175,8 +176,6 @@ Scripts/
  Utility/
   Formatters/
    ColorFormatter.cs
-   GDStringNameFormatter.cs
-   NodePathFormatter.cs
    Vector2IFormatter.cs
   Defines.cs
   Falloff.cs
@@ -204,22 +203,33 @@ Scripts/
 [frameworkPacks]
 Microsoft.NETCore.App.Ref
 
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=Microsoft.Extensions.Validation.Generated
+frameworkPacks=Microsoft.NETCore.App.Ref
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
+
 [metadataReferences]
 <NUGET>/
- godotsharp/4.7.0/lib/net8.0/GodotSharp.dll
- godotsharpeditor/4.7.0/lib/net8.0/GodotSharpEditor.dll
- messagepack.annotations/3.1.7/lib/netstandard2.0/MessagePack.Annotations.dll
- messagepack/3.1.7/lib/net8.0/MessagePack.dll
+ godotsharp/4.8.0/lib/net10.0/GodotSharp.dll
+ godotsharpeditor/4.8.0/lib/net10.0/GodotSharpEditor.dll
+ messagepack/4.1.1/lib/net10.0/MessagePack.dll
+ serializerfoundation/1.4.2/lib/net9.0/SerializerFoundation.dll
 
 [analyzerReferences]
 <NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/
  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
  Microsoft.CodeAnalysis.NetAnalyzers.dll
 <NUGET>/
- godot.sourcegenerators/4.7.0/analyzers/dotnet/cs/Godot.SourceGenerators.dll
- messagepackanalyzer/3.1.7/analyzers/roslyn4.3/cs/
-  MessagePack.Analyzers.CodeFixes.dll
+ godot.sourcegenerators/4.8.0/analyzers/dotnet/cs/Godot.SourceGenerators.dll
+ messagepack/4.1.1/analyzers/dotnet/cs/
+  MessagePack.SourceGenerator.CodeFixes.dll
   MessagePack.SourceGenerator.dll
+ serializerfoundation/1.4.2/analyzers/dotnet/cs/SerializerFoundation.Analyzers.dll
 
 [sdkAnalyzerConfigPolicy]
 Microsoft.NET.Sdk/analyzers

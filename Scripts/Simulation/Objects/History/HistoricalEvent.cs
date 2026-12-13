@@ -1,16 +1,17 @@
 using Godot;
 using MessagePack;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
-[Union(0, typeof(NewLeaderEvent))]
-[Union(1, typeof(NewOverlordLeaderEvent))]
-[Union(2, typeof(CharacterDeathEvent))]
-[Union(3, typeof(DeclareWarEvent))]
-[Union(4, typeof(EndWarEvent))]
+[UnionTag<NewLeaderEvent>(0)]
+[UnionTag<NewOverlordLeaderEvent>(1)]
+[UnionTag<CharacterDeathEvent>(2)]
+[UnionTag<DeclareWarEvent>(3)]
+[UnionTag<EndWarEvent>(4)]
 
 [MessagePackObject]
 public abstract class HistoricalEvent
 {
-    [IgnoreMember] public static TimeManager timeManager;
+    public static TimeManager timeManager;
     [Key(0)] public int tickOccured {get; set;} = timeManager.ticks;
     [Key(1)] public string text {get; set;}
 }

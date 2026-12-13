@@ -1,10 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Dynamic;
 using System.Linq;
 using Godot;
 using MessagePack;
-using MessagePack.Formatters;
+using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 using PixelHistory.Objects.States.Base;
 using PixelHistory.Objects.States.Diplomacy;
 

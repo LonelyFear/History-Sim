@@ -40,7 +40,7 @@ public static class Defines
 
     // Tech
     public const float RedTechSeedChance = 0.008f;
-    public const float BlueTechSeedChance = 0.0005f;
+    public const float BlueTechSeedChance = 0.001f;
     public const float RedTechBonus = 0.0002f;
     public const float IndTechSeedChance = 0.005f;
     public const float RedTechSpreadChance = 0.005f;
@@ -49,7 +49,7 @@ public static class Defines
     public const float IndTechBonus = 0.05f;
 
     // States
-    public const float RandomStateFormationChance = 0.001f;
+    public const float RandomStateFormationChance = 0.005f;
     public const float BaseCivilWarChance = 0.01f;
     public const float BaseCollapseChance = 0.001f;
     public const float StabilityChangeChance = 0.01f;
@@ -80,4 +80,7 @@ public static class Defines
     public const float BasePeaceChance = 0.4f;
     public const float PeaceChanceRelationsMultiplier = 0.2f;
     public const float RelationUpdateChance = 0.5f;
+
+    // Curves
+    public static Curve OversizeCurve = GD.Load<Curve>("res://CurvesSimulation/OversizeCurve.tres");
 }
