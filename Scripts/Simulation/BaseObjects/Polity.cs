@@ -14,6 +14,8 @@ public abstract partial class Polity : PopObject
     // Military
     [Key(16)] public int manpower { get; set; }
     [Key(17)] public int armyPower { get; set; }
+    [Key(23)] public int maxSize { get; set; }
+    [Key(24)] public int size { get; set; }
     // Political
     [Key(18)] public int occupiedLand { get; set; }
     [IgnoreMember] public HashSet<State> borderingStates { get; set; } = [];
@@ -71,8 +73,7 @@ public abstract partial class Polity : PopObject
                     }
 
                     // Extends our border with the state
-                    //if (region.borderingRegions.Contains(border)) adjacentStates.Add(border.owner);
-
+                    if (region.borderingRegions.Contains(border)) adjacentStates.Add(border.owner);
                     State[] statesToEvaluate = [border.owner, border.owner.GetLiege()];
                     foreach (State state in statesToEvaluate)
                     {
@@ -103,6 +104,7 @@ public abstract partial class Polity : PopObject
 
         manpower = GetManpower();
         armyPower = GetArmyPower();
+        size = GetSize();
     }
     public abstract int GetArmyPower();
     public abstract int GetManpower();

@@ -1,6 +1,5 @@
 using Godot;
 using MessagePack;
-using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [UnionTag<NewLeaderEvent>(0)]
 [UnionTag<NewOverlordLeaderEvent>(1)]

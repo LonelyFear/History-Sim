@@ -18,16 +18,17 @@ public class Battle{
         long baseDefenderPower = defenders;
         double attackPower = Mathf.Round(baseAttackerPower * Mathf.Lerp(0.5, 1.5, NamedObject.rng.NextDouble()));
         double defendPower = Mathf.Round(baseDefenderPower * Mathf.Lerp(0.5, 1.5, NamedObject.rng.NextDouble()));
-
+        defendPower *= Mathf.Lerp(1.2f, 3.2f, 1f - site.navigability);
+        
+        long powerDecrease = (long)(defendPower * 0.3f);
         foreach (Region border in site.borderingRegions)
         {
             if (border.owner != null && site.owner != null && site.owner.enemies.Contains(border.owner))
             {
-                defendPower *= 0.75f;
+                defendPower -= powerDecrease;
             }
         }
-        defendPower *= Mathf.Lerp(1.2f, 3.2f, 1f - site.navigability);
-
+        
 
         double totalPower = attackPower + defendPower;
         if (NamedObject.rng.NextDouble() < attackPower/totalPower){

@@ -77,7 +77,7 @@ public static class Defines
     public const float MaxWarOpinion = 0;
     public const float BaseWarChance = 0.1f;
     public const float WarChanceRelationsMultiplier = 0.2f;
-    public const float BasePeaceChance = 0.4f;
+    public const float BasePeaceChance = 0.1f;
     public const float PeaceChanceRelationsMultiplier = 0.2f;
     public const float RelationUpdateChance = 0.5f;
 

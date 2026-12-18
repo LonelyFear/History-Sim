@@ -54,7 +54,7 @@ public static class StateAIManager
             agression = state.leader.personality["agression"];
         }
         float warChance = Defines.BaseWarChance - (relations.opinion * Defines.WarChanceRelationsMultiplier);
-        if (agression < GetStrengthRatio(target, state) && rng.NextSingle() < warChance)
+        if (agression > GetStrengthRatio(target, state) && rng.NextSingle() < warChance)
         {
             // Declare war
             state.declaredWar = true;
@@ -90,8 +90,9 @@ public static class StateAIManager
             switch (war.GetWarGoal(state)) {
                 case War.WarGoal.CONQUEST:
                     // If both sides are too strong for eachother
-                    bool unwillingToFight = agression > GetStrengthRatio(enemyWarLead, state) && enemyAgression > GetStrengthRatio(state, enemyWarLead);
-                    if (unwillingToFight || relations?.opinion > Defines.MaxWarOpinion) {
+                    bool unwillingToFight = agression < GetStrengthRatio(enemyWarLead, state);
+                    bool enemyUnwillingToFight = enemyAgression < GetStrengthRatio(state, enemyWarLead);
+                    if ((unwillingToFight && enemyUnwillingToFight) || relations?.opinion > Defines.MaxWarOpinion) {
                         // Surrender
                         if (unwillingToFight) potentialVictor = enemySide;
 

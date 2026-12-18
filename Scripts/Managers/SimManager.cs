@@ -519,7 +519,7 @@ public class SimManager
                 countedPerformanceInfo["State Formation Time"] += stopwatch.Elapsed.TotalMilliseconds;
                 stopwatch.Restart();
 
-                if (region.owner != null && !region.conquered)
+                if (region.owner != null && !region.conquered/* && region.owner.GetOverlord().size < region.owner.GetOverlord().maxSize*/)
                 {
                     int checks = 10;
                     

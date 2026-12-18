@@ -13,8 +13,8 @@ namespace PixelHistory.Objects.States.Base;
 public partial class State : Polity, ISaveable
 {
     [Key(50)] public string baseName = "Nation";
-    [Key(23)] public string leaderTitle { get; set; } = "King";
-    [Key(24)] public Color displayColor;
+    [Key(51)] public string leaderTitle { get; set; } = "King";
+    [Key(52)] public Color displayColor;
     [Key(25)] public Color capitalColor;
     [Key(26)] public bool capitualated = false;
 
@@ -327,7 +327,7 @@ public partial class State : Polity, ISaveable
             if (rebellionStrength/armyPower < 0.6f || vassal.relations[this].opinion < 0)
             {
                 rebels.Add(vassal);
-                rebellionStrength = CalcArmyPower(rebels);                
+                rebellionStrength = CalcArmyPower(rebels, out _);                
             }
         }
         return rebels;
@@ -436,7 +436,7 @@ public partial class State : Polity, ISaveable
         claims.Remove(region);
     }
     // Gets the power used by regions
-    public static int CalcArmyPower(IEnumerable<State> states)
+    public static int CalcArmyPower(IEnumerable<State> states, out int maxSize)
     {
         float size = 0;
         float pop = 0;
@@ -449,21 +449,21 @@ public partial class State : Polity, ISaveable
             pop += state.population;
             techSum += state.regions.Sum(r => r.tech.societyLevel);               
         }
-        float avgTech = 1 + techSum/size;
-        float basePower = Mathf.Sqrt(wealth * size) * Mathf.Pow(avgTech, 1.5f)/1000;
-        return Mathf.FloorToInt(Mathf.Lerp(Mathf.Max(basePower, 0), 0, size/GetMaxSize(avgTech, wealth)));
-    }
-    public static int GetMaxSize(float techAverage, float wealth){
-        float maxSize = techAverage * (Mathf.Log(wealth)/Mathf.Log(10));
-        return 3 + Mathf.FloorToInt(maxSize);
+        float avgTech = techSum/size;
+        float techFactor = 1 + (0.15f * avgTech) + (0.01f * Mathf.Pow(avgTech,2));
+        maxSize = Mathf.FloorToInt(3*Mathf.Pow(avgTech + 1,2));
+
+        float basePower = 0.1f * (Mathf.Pow(wealth, 0.7f) * techFactor)/Mathf.Pow(Mathf.Max(size/maxSize, 1),3);
+        return 1 + Mathf.FloorToInt(basePower);
     }
     public override int GetArmyPower()
     {
         int newArmyPower = 0; 
+        int newMaxSize = 0;
         if (sovereignty == Sovereignty.INDEPENDENT)
         {
             // Realms
-            newArmyPower = CalcArmyPower([this, ..vassals.Where(v => v.rebellious)]);
+            newArmyPower = CalcArmyPower([this, ..vassals.Where(v => !v.rebellious)], out newMaxSize);
         } 
         else if (rebellious)
         {
@@ -471,7 +471,7 @@ public partial class State : Polity, ISaveable
             War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());
             if (rebellion.attackerLeader == this)
             {
-                newArmyPower = CalcArmyPower([this, ..rebellion.attackers.Where(a => a != this)]);               
+                newArmyPower = CalcArmyPower([this, ..rebellion.attackers.Where(a => a != this)], out newMaxSize);               
             }
         }        
         Alliance alliance = this.GetAllianceOfType(AllianceType.ALLIANCE);
@@ -490,13 +490,34 @@ public partial class State : Polity, ISaveable
             {
                 return rebellion.attackerLeader.armyPower;
             }
-        }      
+        }     
+        maxSize = newMaxSize; 
         return newArmyPower;
     }
     public override int GetManpower()
     {
         return (int)(workforce * 0.05f);
     }
+    public override int GetSize()
+    {
+        State[] states = [this];
+        if (sovereignty == Sovereignty.INDEPENDENT)
+        {
+            // Realms
+            states = [this, ..vassals.Where(v => !v.rebellious)];
+        } 
+        else if (rebellious)
+        {
+            // Rebellion Strength
+            War rebellion = wars.Keys.SingleOrDefault(w => w.IsRebellion());
+            if (rebellion.attackerLeader == this)
+            {
+                states = [this, ..rebellion.attackers.Where(a => a != this)];               
+            }
+        }    
+        return states.Sum(s => s.regions.Count);
+    }
+
     public int GetSovereignAge()
     {
         return timeManager.ticks - tickIndependent;

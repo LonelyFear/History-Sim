@@ -11,8 +11,8 @@ using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 // Versatile, can represent unions and realms. Use this class for anything involving collections of states
 public partial class Alliance : Polity
 {
-    [Key(23)] public AllianceType type;
-    [Key(24)] ulong? leadStateId;
+    [Key(27)] public AllianceType type;
+    [Key(28)] ulong? leadStateId;
     [Key(25)] public bool exclusive = true;
 
     // References
@@ -58,23 +58,6 @@ public partial class Alliance : Polity
         {
             newMember.GetAllianceOfType(type)?.RemoveMember(newMember);
         }
-        
-        /*
-        foreach (State ally in memberStates)
-        {
-            foreach (var allyWarPair in ally.wars)
-            {
-                if (!newMember.wars.ContainsKey(allyWarPair.Key))
-                {
-                    War war = allyWarPair.Key;
-                    if (!newMember.wars.ContainsKey(war))
-                    {
-                        war.AddParticipant(newMember, allyWarPair.Value);
-                    }
-                }
-            }    
-        }  
-        */
 
         newMember.alliances.Add(this);
         memberStates.Add(newMember);
@@ -99,10 +82,12 @@ public partial class Alliance : Polity
         if (type == AllianceType.REALM)
         {
             power = leadState.armyPower;
+            maxSize = leadState.maxSize;
         } 
         else
         {
-            power = Mathf.FloorToInt(memberStates.Sum(member => member.armyPower) / (float)memberStates.Count);      
+            power = Mathf.FloorToInt(memberStates.Sum(member => member.armyPower) / (float)memberStates.Count);  
+            maxSize = int.MaxValue;    
         }
         return power;
     }
@@ -192,23 +177,13 @@ public partial class Alliance : Polity
 
         manpower = GetManpower();
         armyPower = GetArmyPower();
+        size = GetSize();
     }
 
     public override int GetSize()
     {
-        int size = regions.Count;
-        if (type == AllianceType.REALM)
-        {
-            size = 0;
-            foreach (State state in memberStates)
-            {
-                if (!state.rebellious)
-                {
-                    size += state.GetSize();
-                }
-            }
-        }
-        return size;
+        if (type == AllianceType.REALM) return memberStates.Sum(member => member.regions.Count);
+        return memberStates.Sum(member => member.size);
     }
 
     public override string GenerateDescription()

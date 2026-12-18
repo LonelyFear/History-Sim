@@ -17,26 +17,26 @@ public partial class Region : PopObject, ISaveable
     [Key(19)] public bool coastal { get; set; }
     [Key(20)] public bool isWater { get; set; }
     [Key(21)] public int tradeWeight { get; set; } = 0;
-    [Key(48)] public float fertility { get; set; }
-    [Key(26)] public int linkUpdateCountdown { get; set; } = 12;
-    [Key(28)] public Vector2I centerPos { get; set; } 
-    [Key(44)] public Vector2I gridPos { get; set; } 
+    [Key(22)] public float fertility { get; set; }
+    [Key(23)] public int linkUpdateCountdown { get; set; } = 12;
+    [Key(24)] public Vector2I centerPos { get; set; } 
+    [Key(25)] public Vector2I gridPos { get; set; } 
     // trade
-    [Key(29)] ulong? tradeZoneId { get; set; } = null;
+    [Key(26)] ulong? tradeZoneId { get; set; } = null;
     [IgnoreMember] public bool isTradeZoneCenter { get
         {
             return tradeZone?.center == this;
         }
     } 
-    [Key(54)] public float industrialWealth { get; set; }
-    [Key(24)] public float baseWealth { get; set; }
-    [Key(25)] public float wealth { get; set; }  
-    [Key(31)] public float tradeIncome { get; set; } = 0;
-    [Key(32)] public float taxIncome { get; set; }  = 0;
-    [Key(33)] public int zoneSize { get; set; }  = 1;
+    [Key(27)] public float industrialWealth { get; set; }
+    [Key(28)] public float baseWealth { get; set; }
+    [Key(29)] public float wealth { get; set; }  
+    [Key(30)] public float tradeIncome { get; set; } = 0;
+    [Key(31)] public float taxIncome { get; set; }  = 0;
+    [Key(32)] public int zoneSize { get; set; }  = 1;
 
-    [Key(34)] public ulong? tradeLinkId { get; set; }
-    [Key(35)] public bool tradedUp { get; set; }
+    [Key(33)] public ulong? tradeLinkId { get; set; }
+    [Key(34)] public bool tradedUp { get; set; }
 
     [IgnoreMember] public float navigability;
     [IgnoreMember] public float avgTemperature;
@@ -45,16 +45,16 @@ public partial class Region : PopObject, ISaveable
     [IgnoreMember] public float[] avgMonthlyRainfall = new float[12];
     [IgnoreMember] public float avgElevation;
     [IgnoreMember] public Dictionary<string, int> biomes;
-    [Key(36)] public int landCount { get; set; }
-    [Key(37)] public TerrainType terrainType { get; set; }
+    [Key(35)] public int landCount { get; set; }
+    [Key(36)] public TerrainType terrainType { get; set; }
     
-    [Key(38)] public ulong? claimantId { get; set; }
-    [Key(39)] public ulong? ownerId { get; set; }
-    [Key(50)] public ulong? corePopId { get; set; }
-    [Key(51)] public ulong? oceanId { get; set; }
-    [Key(52)] public ulong? seaZoneId { get; set; }
+    [Key(37)] public ulong? claimantId { get; set; }
+    [Key(38)] public ulong? ownerId { get; set; }
+    [Key(39)] public ulong? corePopId { get; set; }
+    [Key(40)] public ulong? oceanId { get; set; }
+    [Key(41)] public ulong? seaZoneId { get; set; }
 
-    [Key(46)] public Dictionary<string, float> naturalResources = [];
+    [Key(42)] public Dictionary<string, float> naturalResources = [];
 
     // Demographics
     [IgnoreMember] public List<Region> borderingRegions { get; set; } = [];
@@ -65,9 +65,9 @@ public partial class Region : PopObject, ISaveable
 
     // Buildings
     //[IgnoreMember] public List<Building> buildings = [];
-    [Key(47)] public List<string> buildings = [];
+    [Key(43)] public List<string> buildings = [];
     // References
-    [Key(45)] public HashSet<ulong> tradeLinkedRegionIds = [];
+    [Key(44)] public HashSet<ulong> tradeLinkedRegionIds = [];
     [IgnoreMember] public HashSet<Region> tradeLinkedRegions = [];
     [IgnoreMember] public List<(Region, Region)> tradeCenterPairs = [];
     [IgnoreMember] TradeZone _tradeZone;
@@ -169,8 +169,8 @@ public partial class Region : PopObject, ISaveable
             _seaZone = value;
         } 
     } 
-    [Key(40)] public bool border { get; set; }
-    [Key(41)] public bool frontier { get; set; }
+    [Key(45)] public bool border { get; set; }
+    [Key(46)] public bool frontier { get; set; }
     [IgnoreMember] public float arableLand { get; set; }
 
     public const int populationDensity = 500;
@@ -188,7 +188,7 @@ public partial class Region : PopObject, ISaveable
             return newMaxPopulation;
         }
     }
-    [Key(49)] public Tech tech;
+    [Key(47)] public Tech tech;
     [IgnoreMember] readonly List<float> tradeWeights = [];
     [IgnoreMember] public bool isSeaZoneCenter
     {
@@ -510,7 +510,7 @@ public partial class Region : PopObject, ISaveable
         long attackerPower;
         attackerPower = owner.armyPower;
 
-        if (Battle.CalcBattle(target, attackerPower, 3000))
+        if (Battle.CalcBattle(target, attackerPower, 10000))
         {
             if (borderingRegions.Contains(target))
             {
