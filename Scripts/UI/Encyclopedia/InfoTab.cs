@@ -69,26 +69,35 @@ public partial class InfoTab : BaseEncyclopediaTab
 				PopObject popObject = loadedObj as PopObject;
 				statsText += $"Population: {popObject.population:#,##0}\n";
 				float farmers = 0;
+				float labourers = 0;
 				float merchants = 0;
 				float aristocrats = 0;
-				float farmerMultiplier = 10f;
 				List<Region> regionsCalculated = [];
 				if (popObject is Region r) regionsCalculated = [r];
 				if (popObject is Polity p) regionsCalculated = [..p.regions];
 				
 				foreach (Region region in regionsCalculated)
 				{
-					float farmerWeight = farmerMultiplier * region.baseWealth;
+					float lowerClassWeight = 10f * region.baseWealth;
 					float merchantWeight = region.tradeIncome;
 					float aristocratWeight = region.taxIncome;
-					float totalWeight = farmerWeight + merchantWeight + aristocratWeight;
-					farmers += farmerWeight/totalWeight * region.population;
+					
+					float totalWeight = lowerClassWeight + merchantWeight + aristocratWeight;
+
+					float farmerWeight = region.baseWealth - region.industrialWealth;
+					float labourerWeight = 2f * region.industrialWealth;
+
+					float lowerPopulation = lowerClassWeight/totalWeight * region.population;
 					merchants += merchantWeight/totalWeight * region.population;
 					aristocrats += aristocratWeight/totalWeight * region.population;
+
+					farmers += farmerWeight/(farmerWeight + labourerWeight) * lowerPopulation;
+					labourers += labourerWeight/(farmerWeight + labourerWeight) * lowerPopulation;
 				}
 				if (regionsCalculated.Count > 0)
 				{
 					statsText += $"Farmers: {farmers:#,##0} - ({farmers/popObject.population:0.#%})\n";
+					statsText += $"Workers: {labourers:#,##0} - ({labourers/popObject.population:0.#%})\n";
 					statsText += $"Merchants: {merchants:#,##0} - ({merchants/popObject.population:0.#%})\n";
 					statsText += $"Aristocrats: {aristocrats:#,##0} - ({aristocrats/popObject.population:0.#%})\n";					
 				}

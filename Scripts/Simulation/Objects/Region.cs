@@ -566,7 +566,10 @@ public partial class Region : PopObject, ISaveable
     public void CalcBaseWealth()
     {
         baseWealth = population * 0.005f;
-        industrialWealth = population * 0.01f * (tech.industryLevel/4f);
+        // Industry 10 is 2.5x more productive
+        // Industry 20 is 9x more productive
+        float industryFactor = 1 + (0.05f * tech.industryLevel) + (0.02f * Mathf.Pow(tech.industryLevel,2));
+        industrialWealth = (baseWealth * industryFactor) - baseWealth;
 
         baseWealth += industrialWealth;
     }

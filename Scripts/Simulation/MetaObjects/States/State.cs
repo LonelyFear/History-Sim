@@ -453,8 +453,10 @@ public partial class State : Polity, ISaveable
         float techFactor = 1 + (0.15f * avgTech) + (0.01f * Mathf.Pow(avgTech,2));
         maxSize = Mathf.FloorToInt(3*Mathf.Pow(avgTech + 1,2));
 
-        float basePower = 0.1f * (Mathf.Pow(wealth, 0.7f) * techFactor)/Mathf.Pow(Mathf.Max(size/maxSize, 1),3);
-        return 1 + Mathf.FloorToInt(basePower);
+        float baseStrength = 1 + (Mathf.Pow(wealth, 0.7f) * techFactor);
+        float sizeMultiplier = Mathf.Pow(Mathf.E, -36.84f*Mathf.Pow(Mathf.Max(0,size/maxSize - 1), 3));
+
+        return Mathf.FloorToInt(0.1f * baseStrength * sizeMultiplier);
     }
     public override int GetArmyPower()
     {

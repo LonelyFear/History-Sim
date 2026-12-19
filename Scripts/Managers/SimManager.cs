@@ -336,7 +336,7 @@ public class SimManager
                 float heightProportion = region.centerPos.Y / (float)worldSize.Y;
                 float r = heightProportion;
                 float g = 1f - widthProportion;
-                float b = (1f - heightProportion) * widthProportion;
+                float b = 1f - heightProportion;
                 
                 Color newCultureColor = new(r,g,b);
                 Culture culture = ObjectManager.CreateCulture(newCultureColor);

@@ -44,7 +44,6 @@ text = "Exit Encyclopedia"
 [node name="TabManager" parent="EncyclopediaHolder" unique_id=1800002365 node_paths=PackedStringArray("tabHolder") instance=ExtResource("6_h8a6y")]
 unique_name_in_owner = true
 layout_mode = 2
-tab_sizing = 1
 tabHolder = NodePath("../TabMargins")
 
 [node name="TabMargins" type="MarginContainer" parent="EncyclopediaHolder" unique_id=1559107716]
