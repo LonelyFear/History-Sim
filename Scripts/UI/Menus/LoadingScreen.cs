@@ -4,10 +4,9 @@ using System.Threading.Tasks;
 
 public partial class LoadingScreen : Control
 {
-    [Export] SimManagerHolder simHolder;
+    [Export] SimManager simManager;
     [Export] StreamlineRenderer streamlineRenderer;
     Task task;
-    SimManager sim;
     TimeManager time;
     GameUI ui;
     Label splash;
@@ -44,12 +43,7 @@ public partial class LoadingScreen : Control
             generateRivers = worldSettings.useRivers,
             WorldMult = worldSettings.multiplier       
         };
-        
-        // Gives world name
-        sim = new SimManager()
-        {
-            worldName = worldSettings.worldName
-        };        
+        simManager.simData.worldName = worldSettings.worldName;      
     }
     public override void _Process(double delta)
     {
@@ -60,31 +54,22 @@ public partial class LoadingScreen : Control
                 if (savePath != null && DirAccess.Open(savePath) != null)
                 {
                     WorldGenerator loadedWorld = WorldGenerator.LoadFromSave(savePath);
-                    SimManager loadedSim = SimManager.LoadSimFromFile(savePath);
+                    simManager.LoadSimFromFile(savePath);
 
                     if (loadedWorld != null)
                     {
-                        generator = loadedWorld;
-                        if (loadedSim != null)
-                        {
-                            sim = loadedSim;
-                        }                    
+                        generator = loadedWorld;            
                     }
                 } else
                 {
                     LoadWorldSettings();
                 }
                 firstFrameDone = true;
-
-                simHolder.simManager = sim;
-                sim.simHolder = simHolder;
-                sim.terrainMap = map;
-                sim.timeManager = time;
                 // Connection
                 //giveGeneratorEvent.Invoke(this, null);
 
-                generator.worldgenFinishedEvent += sim.OnWorldgenFinished;
-                sim.worldGenerator = generator;
+                generator.worldgenFinishedEvent += simManager.OnWorldgenFinished;
+                simManager.worldGenerator = generator;
                 map.world = generator;            
             }
 
@@ -130,8 +115,7 @@ public partial class LoadingScreen : Control
                 streamlineRenderer.QueueRedraw();  
             }
             else if (task == null || task.IsCompleted)
-            {
-                
+            {                
                 generator.FinishWorldgen();
                 camera.controlEnabled = true;
                 ui.forceHide = false;

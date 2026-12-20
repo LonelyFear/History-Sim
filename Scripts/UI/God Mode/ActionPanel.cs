@@ -1,18 +1,19 @@
+using System.ComponentModel;
 using Godot;
 
 public partial class ActionPanel : Panel
 {
-    [Export] SimManagerHolder simHolder;
     [Export] public Button encyclopediaButton;
     [Export] EncyclopediaManager encyclopediaManager;
     [Export] PackedScene pauseMenuScene;
+    [Export] SimManager simManager;
     PauseMenus pauseMenus;
     Button menuButton;
 
     Label worldPopulationLabel;
     Label warCountLabel;
     Label stateCountLabel;
-    SimManager simManager;
+    
 
     public override void _Ready()
     {
@@ -25,7 +26,6 @@ public partial class ActionPanel : Panel
         encyclopediaButton.Pressed += OnEncyclopediaClick;
 
         // Connection
-		simHolder.simStartEvent += () => {simManager = simHolder.simManager;};
         menuButton.Pressed += TogglePauseMenu;
     }
     public override void _Process(double delta)

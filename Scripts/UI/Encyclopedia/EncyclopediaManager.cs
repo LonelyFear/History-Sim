@@ -15,10 +15,9 @@ public partial class EncyclopediaManager : CanvasLayer
 	[Export] TimeManager timeManager;
 	[Export] GameUI gameUi;
 	[Export] PlayerCamera playerCamera;
-	[Export] SimManagerHolder simHolder;
+	[Export] public SimManager simManager;
 	[Export] SelectionManager selectionManager;
 	[Export] MapManager mapManager;
-	public SimManager simManager;
 
 	TabManager encyclopediaMenu;
 	EncyclopediaMainMenu mainMenu;
@@ -36,16 +35,11 @@ public partial class EncyclopediaManager : CanvasLayer
 		encyclopediaHolder = GetNode<Control>("EncyclopediaHolder");
 		closeEncyclopediaButton = GetNode<Button>("%ExitEncyclopediaButton");
 
-		simHolder.simStartEvent += OnSimStart;
+		simManager.objectDeleted += OnObjectDeleted;
 		encyclopediaMenu.TabClosePressed += CloseTab;
 		closeEncyclopediaButton.Pressed += CloseEncyclopedia;
 		mainMenu.text.MetaClicked += OnMetaClicked;
     }
-	public void OnSimStart()
-	{
-		simManager = simHolder.simManager;
-		simManager.objectDeleted += OnObjectDeleted;
-	}
 	public void OpenEncyclopedia()
 	{
 		encyclopediaHolder.Visible = true;

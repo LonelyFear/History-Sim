@@ -3,10 +3,7 @@ using Godot;
 using MessagePack;
 public sealed partial class Vector2IFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, Vector2I>
 {
-    public void Initialize(MessagePackFormatterResolver resolver)
-    {
-        throw new NotImplementedException();
-    }    
+    public void Initialize(MessagePackFormatterResolver resolver) {}    
     public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref Vector2I value)
     {
         var count = buffer.ReadArrayHeader(ref state);

@@ -21,7 +21,7 @@ public class RegionGenerator
         rng = sim.worldGenerator.rng;
         simManager = sim;
         worldSize = sim.worldGenerator.WorldSize;
-        tiles = sim.tiles;
+        tiles = sim.simData.tiles;
         regionIds = sim.regionIds;
     }
 

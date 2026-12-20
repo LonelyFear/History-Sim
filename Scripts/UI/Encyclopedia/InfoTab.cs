@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -82,17 +83,19 @@ public partial class InfoTab : BaseEncyclopediaTab
 					float merchantWeight = region.tradeIncome;
 					float aristocratWeight = region.taxIncome;
 					
-					float totalWeight = lowerClassWeight + merchantWeight + aristocratWeight;
+					float totalWeight = lowerClassWeight + merchantWeight + aristocratWeight + 0.0001f;
 
 					float farmerWeight = region.baseWealth - region.industrialWealth;
 					float labourerWeight = 2f * region.industrialWealth;
 
-					float lowerPopulation = lowerClassWeight/totalWeight * region.population;
+					float totalLowerWeight = farmerWeight + labourerWeight + 0.0001f;
+
+					long lowerPopulation = (long)Math.Round(lowerClassWeight/totalWeight * region.population);
 					merchants += merchantWeight/totalWeight * region.population;
 					aristocrats += aristocratWeight/totalWeight * region.population;
 
-					farmers += farmerWeight/(farmerWeight + labourerWeight) * lowerPopulation;
-					labourers += labourerWeight/(farmerWeight + labourerWeight) * lowerPopulation;
+					farmers += farmerWeight/totalLowerWeight * lowerPopulation;
+					labourers += labourerWeight/totalLowerWeight * lowerPopulation;
 				}
 				if (regionsCalculated.Count > 0)
 				{

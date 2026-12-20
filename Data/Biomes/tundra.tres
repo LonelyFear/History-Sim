@@ -12,10 +12,9 @@ maxMoisture = 300.0
 maxTemperature = 10.0
 minTemperature = -5.0
 navigability = 0.8
-arability = 0.15
+arability = 0.1
 survivability = 0.4
 color = Color(0.6627451, 0.63529414, 0.56078434, 1)
 naturalResources = Dictionary[ExtResource("1_a3x3f"), float]({
 ExtResource("2_466tt"): 0.1
 })
-name = "Tundra"

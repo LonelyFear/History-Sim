@@ -21,7 +21,7 @@ public static class ObjectManager
     {
         int lx = Mathf.PosMod(x, SimManager.worldSize.X);
         int ly = Mathf.PosMod(y, SimManager.worldSize.Y);
-        Tile tile = simManager.tiles[lx, ly];
+        Tile tile = simManager.simData.tiles[lx, ly];
         return GetRegion(tile.regionId);
     }
     public static Region GetRegion(Vector2I pos)
@@ -47,8 +47,8 @@ public static class ObjectManager
             centerPos = new Vector2I(x,y),
             gridPos = new Vector2I(x/RegionGenerator.tilesPerRegion,y/RegionGenerator.tilesPerRegion)
         };
-        region.AddTile(simManager.tiles[x,y]);
-        region.terrainType = simManager.tiles[x,y].terrainType;
+        region.AddTile(simManager.simData.tiles[x,y]);
+        region.terrainType = simManager.simData.tiles[x,y].terrainType;
 
         simManager.regionIds.Add(region.id, region);
         return region;
@@ -415,7 +415,7 @@ public static class ObjectManager
         float r = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
         float g = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
         float b = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
-        SeaZone seaZone = new SeaZone()
+        SeaZone seaZone = new()
         {
             id = GetId(),
             color = new Color(r, g, b),

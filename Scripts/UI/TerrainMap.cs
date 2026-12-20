@@ -6,18 +6,13 @@ public partial class TerrainMap : Node2D
     public Sprite2D terrainMap;
     public WorldGenerator world;
     [Export] bool switchMap;
-    [Export] SimManagerHolder simHolder;
-    [Export] MapModeSelector mapModeSelector;
+    [Export] SimManager simManager;
     bool isBiomeMap = false;
     public override void _Ready()
     {
         terrainMap = GetNode<Sprite2D>("Terrain Map");
-        simHolder.simStartEvent += OnSimStart;
+        simManager.simStarted += () => {world = simManager.worldGenerator;};
     }
-    public void OnSimStart()
-    {
-        world = simHolder.simManager.worldGenerator;
-	}
     public void Init()
     {
         Scale = new Vector2(1, 1) * 80f / world.WorldSize.X;

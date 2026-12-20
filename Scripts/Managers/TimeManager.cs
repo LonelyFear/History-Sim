@@ -13,7 +13,6 @@ public partial class TimeManager : Node
     public double tickDelta = 1;
     public SimManager simManager;
     public MapManager mapManager;
-    [Export] SimManagerHolder simHolder;
     bool simStart = false;
     //Task tickTask;
     public Task tickTask = Task.CompletedTask;
@@ -26,14 +25,9 @@ public partial class TimeManager : Node
     public override void _Ready()
     {
         mapManager = GetNode<MapManager>("%MapManager");
+        simManager = GetNode<SimManager>("%SimManager");
         // Connection
-		simHolder.simStartEvent += OnSimStart;
-	}
-
-    public void OnSimStart()
-    {
-        simStart = true;
-        simManager = simHolder.simManager;
+		simManager.simStarted += () => {simStart = true;};
 	}
     public void SetGameSpeed(GameSpeed desiredSpeed)
     {

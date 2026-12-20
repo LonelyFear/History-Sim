@@ -4,8 +4,7 @@ using System;
 public partial class TopPanel : Control
 {
     [ExportCategory("References")]
-	[Export] SimManagerHolder simHolder;
-	SimManager simManager;
+	[Export] SimManager simManager;
     [Export] TimeManager timeManager;
     bool update = false;
 
@@ -22,12 +21,7 @@ public partial class TopPanel : Control
         };
 
         // Connection
-		simHolder.simStartEvent += OnSimStart;
-	}
-    public void OnSimStart()
-    {   
-        update = true;
-        simManager = simHolder.simManager;
+		simManager.simStarted += () => {update = true;};
 	}
     public override void _Process(double delta)
     {

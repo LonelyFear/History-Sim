@@ -7,9 +7,8 @@ using PixelHistory.Objects.States.Diplomacy;
 public partial class SelectionManager : Node
 {
 	[Export] PlayerCamera playerCamera;
-	[Export] SimManagerHolder simHolder;
+	[Export] SimManager simManager;
 	[Export] MapManager mapManager;
-	SimManager simManager;
 
 	Vector2I worldSize;
 	Vector2 mousePos;
@@ -23,14 +22,12 @@ public partial class SelectionManager : Node
 
     public override void _Ready()
     {
-		simHolder.simStartEvent += Init;
+		simManager.simStarted += Init;
 	}
 	public void Init()
 	{
-		simManager = simHolder.simManager;
 		worldSize = SimManager.worldSize;
 		ObjectManager.selectionManager = this;
-
 		selectionEnabled = true;
 	}
     public override void _Process(double delta)

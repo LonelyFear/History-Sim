@@ -16,23 +16,15 @@ public enum RegionStyle
     Square,
     Voronoi
 }
-
-[MessagePackObject(keyAsPropertyName: true)]
-public class SimManager
+[GlobalClass]
+public partial class SimManager : Node
 {
     // Exported 
-    [Export] [IgnoreMember] public TileMapLayer reliefs;
-
-    [Export] [IgnoreMember] public TimeManager timeManager;
-    
-    // Not Exported
-    [IgnoreMember] public SimManagerHolder simHolder;
-    [IgnoreMember] public Node2D terrainMap;
-
-    // Config
-    public string worldName = "";
-    public int tick;
-
+    [Export] public TileMapLayer reliefs;
+    [Export] public TimeManager timeManager;
+    [Export] public SelectionManager selectionManager;
+    [Export] public Node2D terrainMap;
+    [Export] public MapManager mapManager;
     // Population
     public long worldPopulation { get; set; } = 0;
     public long highestPopulation { get; set; } = 0;
@@ -41,71 +33,74 @@ public class SimManager
     public float maxTradeWeight = 0;
     public Tech highestTech;
     public Tech averageTech; 
-       
+        
     // Region Lists
-    [IgnoreMember] public List<Region> tickedRegions = [];
-    [IgnoreMember] public List<Region> paintedRegions = [];
-    public Tile[,] tiles; 
+    public List<Region> tickedRegions = [];
+    public List<Region> paintedRegions = [];
 
     // Map
     public static Vector2I worldSize;
-    [IgnoreMember] public WorldGenerator worldGenerator;
-    [IgnoreMember] public MapManager mapManager;
+    public WorldGenerator worldGenerator;
 
     // Lists
     // Saved Data
-       
-    [IgnoreMember] public Dictionary<ulong, Region> regionIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, Pop> popsIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, Culture> cultureIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, State> statesIds { get; set; } = [];
-    [IgnoreMember] public List<ulong> deletedStateIds = [];
-    [IgnoreMember] public Dictionary<ulong, TradeZone> tradeZoneIds { get; set; } = [];
-    [IgnoreMember] public ConcurrentDictionary<ulong, Character> characterIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, Alliance> allianceIds { get; set; } = [];
-    [IgnoreMember] public ConcurrentDictionary<ulong, War> warIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, Ocean> oceanIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, SeaZone> seaZoneIds { get; set; } = [];
-    [IgnoreMember] public Dictionary<ulong, DiplomaticRelations> relationIds { get; set; } = [];
-
-    [IgnoreMember] public ConcurrentDictionary<ulong, HistoricalEvent> historicalEventIds = [];
+    public Dictionary<ulong, Region> regionIds { get; set; } = [];
+    public Dictionary<ulong, Pop> popsIds { get; set; } = [];
+    public Dictionary<ulong, Culture> cultureIds { get; set; } = [];
+    public Dictionary<ulong, State> statesIds { get; set; } = [];
+    public List<ulong> deletedStateIds = [];
+    public Dictionary<ulong, TradeZone> tradeZoneIds { get; set; } = [];
+    public ConcurrentDictionary<ulong, Character> characterIds { get; set; } = [];
+    public Dictionary<ulong, Alliance> allianceIds { get; set; } = [];
+    public ConcurrentDictionary<ulong, War> warIds { get; set; } = [];
+    public Dictionary<ulong, Ocean> oceanIds { get; set; } = [];
+    public Dictionary<ulong, SeaZone> seaZoneIds { get; set; } = [];
+    public Dictionary<ulong, DiplomaticRelations> relationIds { get; set; } = []; 
+    public SimData simData = new();
+    public ConcurrentDictionary<ulong, HistoricalEvent> historicalEventIds = [];
 
     // Misc
     public uint currentPopBatch = 0;
     public ulong currentId = 20;
-    [IgnoreMember] public bool simLoadedFromSave = false;
+    public bool simLoadedFromSave = false;
 
     // Random
-    [IgnoreMember] public Random rng = new Random();
+    public Random rng = new Random();
 
     // Events
     public delegate void ObjectDeletedEvent(ulong id);
-    [IgnoreMember] public ObjectDeletedEvent objectDeleted;
-    
+    public ObjectDeletedEvent objectDeleted;
+    public delegate void SimStartEvent();
+    public SimStartEvent simStarted;   
+
     // Debug info
-    [IgnoreMember] public double totalStepTime;
+    public double totalStepTime;
 
     // Constants
     public static RegionStyle regionStyle = RegionStyle.Square;
     public const int RegionGlobalWidth = 16;
 
     // Performance
-    [IgnoreMember] public Dictionary<string, double> stepPerformanceInfo = new(){
+   public Dictionary<string, double> stepPerformanceInfo = new(){
         {"Pops", 0},
         {"Regions", 0},
         {"States", 0},
         {"Misc", 0}
     };
         
-    [IgnoreMember] public Dictionary<string, double> popsPerformanceInfo = [];
-    [IgnoreMember] public Dictionary<string, double> regionPerformanceInfo = [];
-    [IgnoreMember] public Dictionary<string, double> statePerformanceInfo = [];
-    [IgnoreMember] public Dictionary<string, double> miscPerformanceInfo = [];
+   public Dictionary<string, double> popsPerformanceInfo = [];
+   public Dictionary<string, double> regionPerformanceInfo = [];
+   public Dictionary<string, double> statePerformanceInfo = [];
+   public Dictionary<string, double> miscPerformanceInfo = [];
     //[IgnoreMember] public Dictionary<string, double> countedPerformanceInfo = [];
-    [IgnoreMember] Stopwatch stepStopwatch = Stopwatch.StartNew();
-    [IgnoreMember] Stopwatch processStopwatch = Stopwatch.StartNew();
-    [IgnoreMember] public Vector2 terrainMapScale;
-
+   Stopwatch stepStopwatch = Stopwatch.StartNew();
+   Stopwatch processStopwatch = Stopwatch.StartNew();
+   public Vector2 terrainMapScale;
+    public override void _Ready()
+    {
+        AssignSimManager();
+        AssignRandom();
+    }
     public Vector2I GlobalToTilePos(Vector2 pos)
     {
         return (Vector2I)(pos / (terrainMap.Scale * RegionGlobalWidth));
@@ -123,14 +118,16 @@ public class SimManager
         allianceIds.Values.ToList().ForEach(r => r.PrepareForSave());
         warIds.Values.ToList().ForEach(r => r.PrepareForSave());
         oceanIds.Values.ToList().ForEach(r => r.PrepareForSave());
+        seaZoneIds.Values.ToList().ForEach(r => r.PrepareForSave());
+        regionIds.Values.ToList().ForEach(r => r.PrepareForSave());
 
-        tick = timeManager.ticks;
+        simData.currentTick = timeManager.ticks;
 
         var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
         var options = new MessagePackSerializerOptions(factory);
 
         FileAccess simSave = FileAccess.Open($"{path}/sim_data.pxsave", FileAccess.ModeFlags.Write);
-        simSave.StoreBuffer(MessagePackSerializer.Serialize(this, options));
+        simSave.StoreBuffer(MessagePackSerializer.Serialize(simData, options));
 
         FileAccess regionsSave = FileAccess.Open($"{path}/regions.pxsave", FileAccess.ModeFlags.Write);
         regionsSave.StoreBuffer(MessagePackSerializer.Serialize(regionIds, options));
@@ -162,46 +159,42 @@ public class SimManager
         FileAccess seaZone = FileAccess.Open($"{path}/seaZones.pxsave", FileAccess.ModeFlags.Write);
         seaZone.StoreBuffer(MessagePackSerializer.Serialize(seaZoneIds, options));
 
+        FileAccess diplomacySave = FileAccess.Open($"{path}/diplomacy.pxsave", FileAccess.ModeFlags.Write);
+        diplomacySave.StoreBuffer(MessagePackSerializer.Serialize(relationIds, options));
+
         FileAccess eventsSave = FileAccess.Open($"{path}/events.pxsave", FileAccess.ModeFlags.Write);
         eventsSave.StoreBuffer(MessagePackSerializer.Serialize(historicalEventIds, options));
-
-        FileAccess diplomacySave = FileAccess.Open($"{path}/diplomacy.pxsave", FileAccess.ModeFlags.Write);
-        eventsSave.StoreBuffer(MessagePackSerializer.Serialize(relationIds, options));
     }
-    public static SimManager LoadSimFromFile(string path)
+    public void LoadSimFromFile(string path)
     {
         if (DirAccess.Open(path) == null && DirAccess.Open(path).FileExists(path + "/terrain_data.pxsave") && DirAccess.Open(path).FileExists(path + "/sim_data.pxsave"))
         {
             GD.PushError($"Save at path {path} not found");
-            return null;
         }
         var factory = MessagePackFormatterFactory.Combine(new Vector2IFormatterFactory(), new ColorFormatterFactory(), MessagePackFormatterFactory.Default);
         var options = new MessagePackSerializerOptions(factory);
 
-        SimManager sim = MessagePackSerializer.Deserialize<SimManager>(FileAccess.GetFileAsBytes($"{path}/sim_data.pxsave"), options);
+        simData = MessagePackSerializer.Deserialize<SimData>(FileAccess.GetFileAsBytes($"{path}/sim_data.pxsave"), options);
 
         // Loads Sim Stuffs
-        sim.regionIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Region>>(FileAccess.GetFileAsBytes($"{path}/regions.pxsave"), options);
-        sim.popsIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Pop>>(FileAccess.GetFileAsBytes($"{path}/pops.pxsave"), options);
-        sim.statesIds = MessagePackSerializer.Deserialize<Dictionary<ulong, State>>(FileAccess.GetFileAsBytes($"{path}/states.pxsave"), options);
-        sim.allianceIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Alliance>>(FileAccess.GetFileAsBytes($"{path}/alliances.pxsave"), options);
-        sim.cultureIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Culture>>(FileAccess.GetFileAsBytes($"{path}/cultures.pxsave"), options);
-        sim.tradeZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, TradeZone>>(FileAccess.GetFileAsBytes($"{path}/tradeZones.pxsave"), options);
-        sim.characterIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, Character>>(FileAccess.GetFileAsBytes($"{path}/characters.pxsave"), options);
-        sim.warIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, War>>(FileAccess.GetFileAsBytes($"{path}/wars.pxsave"), options);
-        sim.oceanIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Ocean>>(FileAccess.GetFileAsBytes($"{path}/oceans.pxsave"), options);
-        sim.seaZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, SeaZone>>(FileAccess.GetFileAsBytes($"{path}/seaZones.pxsave"), options);
-        sim.relationIds = MessagePackSerializer.Deserialize<Dictionary<ulong, DiplomaticRelations>>(FileAccess.GetFileAsBytes($"{path}/diplomacy.pxsave"), options);
-        sim.historicalEventIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, HistoricalEvent>>(FileAccess.GetFileAsBytes($"{path}/events.pxsave"), options);
-        sim.simLoadedFromSave = true;
-        return sim;
+        regionIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Region>>(FileAccess.GetFileAsBytes($"{path}/regions.pxsave"), options);
+        popsIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Pop>>(FileAccess.GetFileAsBytes($"{path}/pops.pxsave"), options);
+        statesIds = MessagePackSerializer.Deserialize<Dictionary<ulong, State>>(FileAccess.GetFileAsBytes($"{path}/states.pxsave"), options);
+        allianceIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Alliance>>(FileAccess.GetFileAsBytes($"{path}/alliances.pxsave"), options);
+        cultureIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Culture>>(FileAccess.GetFileAsBytes($"{path}/cultures.pxsave"), options);
+        tradeZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, TradeZone>>(FileAccess.GetFileAsBytes($"{path}/tradeZones.pxsave"), options);
+        characterIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, Character>>(FileAccess.GetFileAsBytes($"{path}/characters.pxsave"), options);
+        warIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, War>>(FileAccess.GetFileAsBytes($"{path}/wars.pxsave"), options);
+        oceanIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Ocean>>(FileAccess.GetFileAsBytes($"{path}/oceans.pxsave"), options);
+        seaZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, SeaZone>>(FileAccess.GetFileAsBytes($"{path}/seaZones.pxsave"), options);
+        relationIds = MessagePackSerializer.Deserialize<Dictionary<ulong, DiplomaticRelations>>(FileAccess.GetFileAsBytes($"{path}/diplomacy.pxsave"), options);
+        historicalEventIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, HistoricalEvent>>(FileAccess.GetFileAsBytes($"{path}/events.pxsave"), options);
+        simLoadedFromSave = true;
     }
 
     public void RebuildAfterSave()
     {
-        AssignSimManager();
-        AssignRandom();
-        timeManager.ticks = tick;
+        timeManager.ticks = simData.currentTick;
         
         regionIds.Values.ToList().ForEach(r =>
         {
@@ -216,14 +209,14 @@ public class SimManager
     }
    public void InitTerrainTiles()
     {
-        tiles = new Tile[worldSize.X, worldSize.Y];
+        simData.tiles = new Tile[worldSize.X, worldSize.Y];
 
         for (int x = 0; x < worldSize.X; x++)
         {
             for (int y = 0; y < worldSize.Y; y++)
             {
                 Tile newTile = new(worldGenerator.cells[x,y]);
-                tiles[x, y] = newTile;
+                simData.tiles[x, y] = newTile;
                 newTile.pos = new Vector2I(x,y);
                 
                 // checks for coasts
@@ -248,7 +241,7 @@ public class SimManager
     {
         ObjectManager.simManager = this;
         ObjectManager.timeManager = timeManager;
-        ObjectManager.selectionManager = simHolder.selectionManager;
+        ObjectManager.selectionManager = selectionManager;
 
         terrainMapScale = terrainMap.Scale;
 
@@ -266,8 +259,6 @@ public class SimManager
         BaseEncyclopediaTab.simManager = this;
 
         SaveManager.sim = this;
-        SaveManager.world = worldGenerator;
-
         DiplomaticRelations.timeManager = timeManager;
 
         StateAIManager.timeManager = timeManager;
@@ -280,14 +271,12 @@ public class SimManager
     }
     public void OnWorldgenFinished()
     {
-        AssignSimManager();
-        AssignRandom();
+        SaveManager.world = worldGenerator;
         worldSize = worldGenerator.WorldSize;
 
         if (simLoadedFromSave)
         {
             RebuildAfterSave();
-
             timeManager.SetGameSpeed(TimeManager.GameSpeed.PAUSED);
         }
         else
@@ -302,13 +291,20 @@ public class SimManager
             OceanGenerator oceanGenerator = new(this);
             oceanGenerator.GenerateOceans();
         }
-        foreach (Region region in regionIds.Values)
+        try
         {
-            region.GetTradeBorders();
-            region.GetConnections();
+            foreach (Region region in regionIds.Values)
+            {
+                region.GetTradeBorders();
+                region.GetConnections();
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PushError(e);
         }
         foreach (Region region in regionIds.Values) if (region.habitable) tickedRegions.Add(region);
-        simHolder.InvokeEvent();
+        simStarted.Invoke();        
 
         StartSimulation();
     }
@@ -519,7 +515,7 @@ public class SimManager
                 countedPerformanceInfo["State Formation Time"] += stopwatch.Elapsed.TotalMilliseconds;
                 stopwatch.Restart();
 
-                if (region.owner != null && !region.conquered/* && region.owner.GetOverlord().size < region.owner.GetOverlord().maxSize*/)
+                if (region.owner != null && !region.conquered && region.owner.GetOverlord().size < region.owner.GetOverlord().maxSize)
                 {
                     int checks = 10;
                     

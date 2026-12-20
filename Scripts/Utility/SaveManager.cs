@@ -28,7 +28,7 @@ public static class SaveManager
     {
         DirAccess.MakeDirAbsolute($"{SaveFolderPath}{saveName}");
 
-        if (saveId.Length < 1) saveId = sim.worldName.ToLower();
+        if (saveId.Length < 1) saveId = sim.simData.worldName.ToLower();
 
         SaveData data = new()
         {
@@ -51,10 +51,10 @@ public static class SaveManager
     }
     public static void CreateAutoSave()
     {
-        string saveId = $"{sim.worldName.ToLower()}-auto";
+        string saveId = $"{sim.simData.worldName.ToLower()}-auto";
 
         string[] pastAutosaves = GetSavePathsWithId(saveId);
-        string saveName = $"{sim.worldName.ToLower()}-autosave";
+        string saveName = $"{sim.simData.worldName.ToLower()}-autosave";
         if (pastAutosaves.Length < MaxAutosaves)
         {
             // Gives us autosaves per world going up to 5

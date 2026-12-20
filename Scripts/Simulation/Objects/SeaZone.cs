@@ -5,21 +5,7 @@ using MessagePack;
 using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 public class SeaZone : NamedObject
 {
-    [IgnoreMember] Region _center;
-    [IgnoreMember] public Region center
-    {
-        get
-        {
-            if (_center == null) 
-                _center = ObjectManager.GetRegion(centerId);
-            return _center;
-        } 
-        set
-        {
-            if (value != null) centerId = value.id;
-            _center = value;
-        }         
-    }
+    [IgnoreMember] public Region center;
     [IgnoreMember] public HashSet<Region> regions = [];
     [IgnoreMember] public HashSet<Region> coastalRegions = [];
     [IgnoreMember] public HashSet<SeaZone> borderZones = [];
@@ -34,6 +20,7 @@ public class SeaZone : NamedObject
         regionIds = [..regions.Select(r => r.id)];
         coastalRegionIds = [..coastalRegions.Select(r => r.id)];
         borderZoneIds = [..borderZones.Select(r => r.id)];
+        centerId = center.id;
     }
     public override void LoadFromSave()
     {
@@ -41,5 +28,6 @@ public class SeaZone : NamedObject
         regions = [..regionIds.Select(r => ObjectManager.GetRegion(r))];
         coastalRegions = [..coastalRegionIds.Select(r => ObjectManager.GetRegion(r))];
         borderZones = [..borderZoneIds.Select(r => ObjectManager.GetSeaZone(r))];
+        center = ObjectManager.GetRegion(centerId);
     }
 }

@@ -180,7 +180,7 @@ public partial class Region : PopObject, ISaveable
         {
             float techBonus = 1f + (tech.societyLevel/4f);
 
-            int additionalPopulation = (int)((tradeIncome + taxIncome) * arableLand) ;
+            int additionalPopulation = (int)(Mathf.Pow(2 * (tradeIncome + taxIncome), 0.9f) * arableLand) ;
             int baseMaxPopulation = (int)(populationDensity * arableLand);
 
             int newMaxPopulation = Mathf.RoundToInt((baseMaxPopulation * techBonus) + additionalPopulation);
@@ -253,7 +253,6 @@ public partial class Region : PopObject, ISaveable
     {
         CalcAverages();
         CheckHabitability();
-        RemoveInvalidBorders();
     }
     public void InitRegion()
     {
@@ -265,21 +264,12 @@ public partial class Region : PopObject, ISaveable
     {
         name = NameGenerator.GenerateRegionName(this, simManager.rng);
     }
-    void RemoveInvalidBorders()
-    {
-        foreach (Region border in borderingRegions.ToArray())
-        {
-            if (!simManager.regionIds.ContainsKey(border.id)){
-                RemoveBorder(border);
-            }
-        }
-    }
     public void GetBorderingRegions()
     {
         borderingRegions = [];
         foreach (Vector2I tilePos in tiles)
         {
-            Tile tile = simManager.tiles[tilePos.X, tilePos.Y];
+            Tile tile = simManager.simData.tiles[tilePos.X, tilePos.Y];
             for (int dx = -1; dx < 2; dx++)
             {
                 for (int dy = -1; dy < 2; dy++)
@@ -291,7 +281,7 @@ public partial class Region : PopObject, ISaveable
                     {
                         continue;
                     } 
-                    Tile border = simManager.tiles[nPos.X, nPos.Y];
+                    Tile border = simManager.simData.tiles[nPos.X, nPos.Y];
                     Region borderRegion = ObjectManager.GetRegion(border.regionId);
                     
                     if (!borderingRegions.Contains(borderRegion) && borderRegion != this) borderingRegions.Add(borderRegion);   
@@ -364,7 +354,7 @@ public partial class Region : PopObject, ISaveable
 
         foreach (Vector2I tilePos in tiles)
         {
-            Tile tile = simManager.tiles[tilePos.X, tilePos.Y];
+            Tile tile = simManager.simData.tiles[tilePos.X, tilePos.Y];
             avgTemperature += tile.GetAverageTemp();
             avgRainfall += tile.GetAnnualRainfall();
             avgElevation += tile.elevation;
@@ -457,7 +447,7 @@ public partial class Region : PopObject, ISaveable
     {
         foreach (Vector2I tilePos in tiles)
         {
-            Tile tile = simManager.tiles[tilePos.X, tilePos.Y];
+            Tile tile = simManager.simData.tiles[tilePos.X, tilePos.Y];
             foreach (NaturalResource resource in tile.GetBiome().naturalResources.Keys)
             {
                 float resourceAmount = tile.GetBiome().naturalResources[resource];
@@ -948,6 +938,7 @@ public partial class Region : PopObject, ISaveable
 
     static float Heuristic(Region source, Region target)
     {
+        if (source == null || target == null) GD.Print("Huh?");
         return source.gridPos.WrappedDistanceSquared(target.gridPos, source.worldSize);
     }
 }   

@@ -70,8 +70,8 @@ Scripts/
   ObjectManager.cs
   OceanGenerator.cs
   RegionGenerator.cs
+  SimData.cs
   SimManager.cs
-  SimManagerHolder.cs
   StateAIManager.cs
   TimeManager.cs
  Misc/

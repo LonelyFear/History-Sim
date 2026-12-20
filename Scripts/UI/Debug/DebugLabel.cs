@@ -7,15 +7,7 @@ public partial class DebugLabel : Label
 {
     [Export] SelectionManager selectionManager;
     [Export] MapManager map;
-    [Export] SimManagerHolder simHolder;
-    SimManager simManager;
-    public override void _Ready()
-    {
-		simHolder.simStartEvent += Init;
-	}
-    void Init() {
-        simManager = simHolder.simManager;
-    }
+    [Export] SimManager simManager;
     public override void _Process(double delta)
     {
         if (map != null)

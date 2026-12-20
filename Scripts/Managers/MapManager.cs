@@ -12,13 +12,13 @@ using System.Threading.Tasks;
 [GlobalClass]
 public partial class MapManager : Node2D
 {
-    SimManager simManager;
+    
     [ExportCategory("References")]
     [Export] TimeManager timeManager;
     [Export] SelectionManager selectionManager;
     [Export] public Sprite2D regionOverlay;
     [Export] public Sprite2D terrainSprite;
-    [Export] SimManagerHolder simHolder;
+    [Export] SimManager simManager;
     [Export] PlayerCamera playerCamera;
 
     [ExportCategory("Rendering")]
@@ -63,7 +63,7 @@ public partial class MapManager : Node2D
     public override void _Ready()
     {
         regionOverlay = GetNode<Sprite2D>("Region Map");
-		simHolder.simStartEvent += InitMapManager;
+        simManager.simStarted += InitMapManager;
         RegisterMapMode(new PopulationMapMode());
         RegisterMapMode(new WealthMapMode());
         RegisterMapMode(new TradeZoneMapMode());
@@ -83,9 +83,6 @@ public partial class MapManager : Node2D
         if (colorsBuffer.IsValid) rd.FreeRid(colorsBuffer);
         if (dimensionsBuffer.IsValid) rd.FreeRid(dimensionsBuffer);
         if (terrainTexture.IsValid) rd.FreeRid(terrainTexture);
-
-        simManager = simHolder.simManager;
-        simManager.mapManager = this;
 
         Scale = simManager.terrainMap.Scale/tileResolution;
 

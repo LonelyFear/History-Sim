@@ -1,19 +1,10 @@
 using Godot;
 using System;
+using System.ComponentModel;
 
 public partial class PopulationLabel : Label
 {
-    SimManager simManager;
-    [Export] SimManagerHolder simHolder;
-    public override void _Ready()
-    {
-		simHolder.simStartEvent += OnSimStart;
-	}
-
-    public void OnSimStart()
-    {
-        simManager = simHolder.simManager;
-	}
+    [Export] SimManager simManager;
 
     public override void _Process(double delta)
     {

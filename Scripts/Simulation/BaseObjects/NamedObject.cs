@@ -16,17 +16,18 @@ using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 public abstract class NamedObject
 {
+    public static SimManager simManager;
+
     [Key(0)] public int tickCreated { get; set; }
     [Key(1)] public int tickDestroyed { get; set; } = 0;
     [Key(2)] public bool dead = false;
-    public static SimManager simManager;
     [Key(3)] public ulong id { get; set; }
     [Key(4)] public string name { get; set; }
     [Key(5)] public string description { get; set; }
     [Key(6)] public List<HistoricalEvent> historicalEvents = [];
     public static Random rng = null;
     [IgnoreMember] public readonly object locker = new();
-    [IgnoreMember] protected Vector2I worldSize = simManager.worldGenerator.WorldSize/RegionGenerator.tilesPerRegion;
+    [IgnoreMember] protected Vector2I worldSize = SimManager.worldSize / RegionGenerator.tilesPerRegion;
     
     public virtual void PrepareForSave() {}
     public virtual void LoadFromSave() {}

@@ -10,19 +10,7 @@ public partial class LabelManager : Node
 	[Export] PackedScene labelScene;
 	[Export] int minStateSize = 4;
 	[Export] float stateSizeScaleMult = 0.1f;
-	Dictionary<State, Label> currentLabels = [];
-	SimManager simManager;
-	[Export] SimManagerHolder simHolder;
-
-	public override void _Ready()
-	{
-		simHolder.simStartEvent += OnSimStart;
-	}
-
-	public void OnSimStart()
-	{
-		simManager = simHolder.simManager;
-	}
+	[Export] SimManager simManager;
 
 	public override void _Process(double delta)
 	{
