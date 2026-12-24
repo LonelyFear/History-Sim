@@ -68,10 +68,8 @@ public partial class SimManager : Node
     public Random rng = new Random();
 
     // Events
-    public delegate void ObjectDeletedEvent(ulong id);
-    public ObjectDeletedEvent objectDeleted;
-    public delegate void SimStartEvent();
-    public SimStartEvent simStarted;   
+    public event Action<ulong> ObjectDeleted;
+    public event Action SimStarted;   
 
     // Debug info
     public double totalStepTime;
@@ -100,6 +98,10 @@ public partial class SimManager : Node
     {
         AssignSimManager();
         AssignRandom();
+    }
+    public void InvokeObjectDeleted(ulong id)
+    {
+        ObjectDeleted?.Invoke(id);
     }
     public Vector2I GlobalToTilePos(Vector2 pos)
     {
@@ -304,7 +306,7 @@ public partial class SimManager : Node
             GD.PushError(e);
         }
         foreach (Region region in regionIds.Values) if (region.habitable) tickedRegions.Add(region);
-        simStarted.Invoke();        
+        SimStarted?.Invoke();        
 
         StartSimulation();
     }
@@ -515,11 +517,11 @@ public partial class SimManager : Node
                 countedPerformanceInfo["State Formation Time"] += stopwatch.Elapsed.TotalMilliseconds;
                 stopwatch.Restart();
 
-                if (region.owner != null && !region.conquered && region.owner.GetOverlord().size < region.owner.GetOverlord().maxSize)
+                if (region.owner != null && !region.conquered)
                 {
                     int checks = 10;
                     
-                    if (region.frontier)
+                    if (region.frontier && region.owner.GetOverlord().size < region.owner.GetOverlord().maxSize)
                     {
                         Region target = region.borderingRegions.PickRandom(rng);
                         while (target.owner != null && checks > 0)

@@ -11,7 +11,7 @@ public class AllianceMapMode : IMapMode
     {
         return region.population > 0;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
 
@@ -44,21 +44,19 @@ public class AllianceMapMode : IMapMode
             color = new Color(0, 0, 0, 1);
         }
 
-        if (IMapMode.selectionManager.IsRegionSelected())
+        if (focusedObject != null)
         {
-            Alliance selectedAlliance = IMapMode.selectionManager.GetSelectedAlliance(AllianceType.ALLIANCE);
-            
-            if (region.owner != null && !IMapMode.selectionManager.focusRegions)
+            if (focusedObject is Alliance selectedAlliance)
             {
                 // Darkens unrelated alliances
-                if ((selectedAlliance == null && IMapMode.selectionManager.GetSelectedPolity() != region.owner.GetPolity()) || alliance != selectedAlliance)
+                if (selectedAlliance == null || alliance != selectedAlliance)
                 {
-                    color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.7f);
+                    color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                      
             }
             else
             {
-                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                if (region != focusedObject)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                        

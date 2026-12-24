@@ -124,6 +124,7 @@ Scripts/
    DebugPanel.cs
    StreamlineRenderer.cs
    StreamlineVisualizer.cs
+  Editor/GlobalOptions.cs
   Encyclopedia/
    BaseEncyclopediaTab.cs
    EncyclopediaMainMenu.cs
@@ -170,6 +171,7 @@ Scripts/
   OptionsPanel.cs
   PauseIcon.cs
   PauseMenus.cs
+  StateEditor.cs
   TerrainMap.cs
   TopPanel.cs
   WarsBox.cs

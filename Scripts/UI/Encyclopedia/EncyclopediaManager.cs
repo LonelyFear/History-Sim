@@ -35,7 +35,7 @@ public partial class EncyclopediaManager : CanvasLayer
 		encyclopediaHolder = GetNode<Control>("EncyclopediaHolder");
 		closeEncyclopediaButton = GetNode<Button>("%ExitEncyclopediaButton");
 
-		simManager.objectDeleted += OnObjectDeleted;
+		simManager.ObjectDeleted += OnObjectDeleted;
 		encyclopediaMenu.TabClosePressed += CloseTab;
 		closeEncyclopediaButton.Pressed += CloseEncyclopedia;
 		mainMenu.text.MetaClicked += OnMetaClicked;

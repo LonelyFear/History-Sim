@@ -11,7 +11,7 @@ public partial class TerrainMap : Node2D
     public override void _Ready()
     {
         terrainMap = GetNode<Sprite2D>("Terrain Map");
-        simManager.simStarted += () => {world = simManager.worldGenerator;};
+        simManager.SimStarted += () => {world = simManager.worldGenerator;};
     }
     public void Init()
     {

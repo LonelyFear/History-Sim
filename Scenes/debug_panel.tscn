@@ -8,14 +8,13 @@ _source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">
 "
 
 [node name="DebugPanel" type="Panel" unique_id=2140855518]
-visible = false
 anchors_preset = -1
 anchor_left = 0.76600003
 anchor_top = 0.1
 anchor_right = 1.0
 anchor_bottom = 0.708
-offset_left = 0.5199585
-offset_bottom = -125.76001
+offset_left = 50.51996
+offset_bottom = -180.76001
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 2
@@ -46,7 +45,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_vtvnh")
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 30
 text = "Debug Info"
 horizontal_alignment = 1
 
@@ -69,7 +68,7 @@ layout_mode = 2
 theme = ExtResource("1_vtvnh")
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "MTPS: 5
 TPS: 30
 Fps: 300"
@@ -80,13 +79,13 @@ layout_mode = 2
 [node name="StepTimeLabel" type="Label" parent="DebugMargins/Debug/FrameBreakdown" unique_id=393649021]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "Total Step Time: "
 
 [node name="PopTimeMenu" type="MenuButton" parent="DebugMargins/Debug/FrameBreakdown" unique_id=478902149]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "Pops Time"
 flat = false
 alignment = 0
@@ -94,7 +93,7 @@ alignment = 0
 [node name="RegionTimeMenu" type="MenuButton" parent="DebugMargins/Debug/FrameBreakdown" unique_id=525347744]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "Region Time"
 flat = false
 alignment = 0
@@ -102,7 +101,7 @@ alignment = 0
 [node name="StateTimeMenu" type="MenuButton" parent="DebugMargins/Debug/FrameBreakdown" unique_id=1697142708]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "States Time"
 flat = false
 alignment = 0
@@ -110,7 +109,7 @@ alignment = 0
 [node name="MiscTimeMenu" type="MenuButton" parent="DebugMargins/Debug/FrameBreakdown" unique_id=2102921831]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "Misc Time"
 flat = false
 alignment = 0

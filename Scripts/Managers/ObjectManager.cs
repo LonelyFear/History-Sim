@@ -203,7 +203,7 @@ public static class ObjectManager
         {
             deletedState.RemoveClaim(claim);
         }      
-        simManager.objectDeleted.Invoke(deletedState.id);
+        simManager.InvokeObjectDeleted(deletedState.id);
         simManager.statesIds.Remove(deletedState.id);
     }
     public static State GetState(ulong? id)
@@ -263,7 +263,7 @@ public static class ObjectManager
             Character parent = GetCharacter(parentId);
             parent.childIds.Remove(character.id);
         }
-        simManager.objectDeleted.Invoke(character.id);
+        simManager.InvokeObjectDeleted(character.id);
         simManager.characterIds.Remove(character.id, out _);
     }
     public static Alliance CreateAlliance(State founder, AllianceType type = AllianceType.ALLIANCE, bool exclusive = true)
@@ -289,7 +289,7 @@ public static class ObjectManager
         {
             alliance.RemoveMember(member);
         }
-        simManager.objectDeleted.Invoke(alliance.id);
+        simManager.InvokeObjectDeleted(alliance.id);
         simManager.allianceIds.Remove(alliance.id);
     }
     public static Alliance GetAlliance(ulong? id)
@@ -349,7 +349,7 @@ public static class ObjectManager
         {
             tradeZone.RemoveRegion(region);
         }
-        simManager.objectDeleted.Invoke(tradeZone.id);
+        simManager.InvokeObjectDeleted(tradeZone.id);
         simManager.tradeZoneIds.Remove(tradeZone.id);     
     }
     public static War StartWar(State agressorLeader, War.WarGoal attackerWarGoal,  State defenderLeader, War.WarGoal defenderWarGoal, War.WarGoal neutralWarGoal, string warName = "")

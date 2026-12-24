@@ -44,7 +44,7 @@ public static class Defines
     public const float RedTechBonus = 0.0002f;
     public const float IndTechSeedChance = 0.005f;
     public const float RedTechSpreadChance = 0.005f;
-    public const float IndTechSpreadChance = 0.005f;
+    public const float IndTechSpreadChance = 0.01f;
     public const float BlueTechSpreadChance = 0.0005f;
     public const float IndTechBonus = 0.05f;
 

@@ -83,12 +83,12 @@ public partial class InfoTab : BaseEncyclopediaTab
 					float merchantWeight = region.tradeIncome;
 					float aristocratWeight = region.taxIncome;
 					
-					float totalWeight = lowerClassWeight + merchantWeight + aristocratWeight + 0.0001f;
+					float totalWeight = lowerClassWeight + merchantWeight + aristocratWeight + 0.01f;
 
 					float farmerWeight = region.baseWealth - region.industrialWealth;
 					float labourerWeight = 2f * region.industrialWealth;
 
-					float totalLowerWeight = farmerWeight + labourerWeight + 0.0001f;
+					float totalLowerWeight = farmerWeight + labourerWeight + 0.01f;
 
 					long lowerPopulation = (long)Math.Round(lowerClassWeight/totalWeight * region.population);
 					merchants += merchantWeight/totalWeight * region.population;
@@ -99,10 +99,10 @@ public partial class InfoTab : BaseEncyclopediaTab
 				}
 				if (regionsCalculated.Count > 0)
 				{
-					statsText += $"Farmers: {farmers:#,##0} - ({farmers/popObject.population:0.#%})\n";
-					statsText += $"Workers: {labourers:#,##0} - ({labourers/popObject.population:0.#%})\n";
-					statsText += $"Merchants: {merchants:#,##0} - ({merchants/popObject.population:0.#%})\n";
-					statsText += $"Aristocrats: {aristocrats:#,##0} - ({aristocrats/popObject.population:0.#%})\n";					
+					statsText += $"Farmers: {farmers:#,##0} - ({farmers/(popObject.population + 0.01f):0.#%})\n";
+					statsText += $"Workers: {labourers:#,##0} - ({labourers/(popObject.population + 0.01f):0.#%})\n";
+					statsText += $"Merchants: {merchants:#,##0} - ({merchants/(popObject.population + 0.01f):0.#%})\n";
+					statsText += $"Aristocrats: {aristocrats:#,##0} - ({aristocrats/(popObject.population + 0.01f):0.#%})\n";					
 				}
 				break;
 		}

@@ -271,7 +271,7 @@ public partial class State : Polity, ISaveable
         bool canDestroyVassal = sovereignty == Sovereignty.INDEPENDENT || rng.NextSingle() < 0.25f;
         if (potentialRebels.Count == 0 && rng.NextSingle() < collapseChance && canDestroyVassal) return true;
 
-        if (potentialRebels.Count > 0 && rng.NextSingle() < civilWarChance)
+        if (potentialRebels.Count > 0 && rng.NextSingle() < civilWarChance && simManager.simData.allowWars)
         {
             // Starts a civil war
             State leadRebel = potentialRebels.PickRandom();

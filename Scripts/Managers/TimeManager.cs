@@ -27,7 +27,7 @@ public partial class TimeManager : Node
         mapManager = GetNode<MapManager>("%MapManager");
         simManager = GetNode<SimManager>("%SimManager");
         // Connection
-		simManager.simStarted += () => {simStart = true;};
+		simManager.SimStarted += () => {simStart = true;};
 	}
     public void SetGameSpeed(GameSpeed desiredSpeed)
     {

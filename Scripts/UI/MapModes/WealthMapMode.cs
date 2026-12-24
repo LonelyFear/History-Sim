@@ -11,7 +11,7 @@ public class WealthMapMode : IMapMode
     {
         return false;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
         borderId = (0,0);

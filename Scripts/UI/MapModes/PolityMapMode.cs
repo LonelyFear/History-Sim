@@ -11,7 +11,7 @@ public class PolityMapMode : IMapMode
     {
         return region.habitable;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
         borderId = (0,0);
@@ -31,19 +31,19 @@ public class PolityMapMode : IMapMode
             }
         }                 
         
-        if (IMapMode.selectionManager.IsRegionSelected())
+        if (focusedObject != null)
         {
-            State selectedState = IMapMode.selectionManager.GetSelectedState();
-            if (selectedState != null && region.owner != null && !IMapMode.selectionManager.focusRegions)
+            if (focusedObject is State selectedState && region.owner != null)
             {
                 // Darkens unrelated states
                 if (region.owner != selectedState)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.7f);
                 }                      
-            } else
+            } 
+            else
             {
-                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                if (region != focusedObject)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                        

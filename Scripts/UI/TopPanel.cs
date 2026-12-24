@@ -21,7 +21,7 @@ public partial class TopPanel : Control
         };
 
         // Connection
-		simManager.simStarted += () => {update = true;};
+		simManager.SimStarted += () => {update = true;};
 	}
     public override void _Process(double delta)
     {

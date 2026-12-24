@@ -1,6 +1,6 @@
 using Godot;
 using PixelHistory.Objects.States.Base;
-using System;
+using PixelHistory.Objects.States.Diplomacy;
 
 [GlobalClass]
 public partial class InfoHolder : VBoxContainer
@@ -16,6 +16,7 @@ public partial class InfoHolder : VBoxContainer
 	Button closeInfoButton;
 
 	public NamedObject selectedObject;
+	public Region selectedRegion;
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -52,25 +53,27 @@ public partial class InfoHolder : VBoxContainer
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		Visible = selectionManager.IsRegionSelected();
+		Visible = selectedRegion != null;
 		if (Visible)
 		{
-			focusTabBar.SetTabDisabled(1, selectionManager.GetSelectedState() == null);
-			focusTabBar.SetTabDisabled(2, selectionManager.GetSelectedState() == null);
-			focusTabBar.SetTabDisabled(3, selectionManager.GetSelectedAlliance(AllianceType.ALLIANCE) == null);
-			focusTabBar.SetTabDisabled(4, selectionManager.GetSelectedCulture() == null);
+			State selectedState = selectedRegion.owner;
+			Alliance selectedAlliance = selectedRegion.owner?.GetOverlord().GetAllianceOfType(AllianceType.ALLIANCE);
+			Culture selectedCulture = selectedRegion?.largestCulture;
+			focusTabBar.SetTabDisabled(1, selectedRegion == null);
+			focusTabBar.SetTabDisabled(2, selectedAlliance == null);
+			focusTabBar.SetTabDisabled(3, selectedAlliance == null);
+			focusTabBar.SetTabDisabled(4, selectedCulture == null);
 			focusTabBar.SetTabDisabled(5, true);
 
             selectedObject = focusTabBar.CurrentTab switch
             {
-                1 => selectionManager.GetSelectedState(),
-                2 => selectionManager.GetSelectedPolity(),
-                3 => selectionManager.GetSelectedAlliance(AllianceType.ALLIANCE),
-                4 => selectionManager.GetSelectedCulture(),
-                5 => selectionManager.GetSelectedTradeZone(),
-                _ => selectionManager.GetSelectedRegion(),
+                1 => selectedState,
+                2 => selectedState?.GetPolity(),
+                3 => selectedAlliance,
+                4 => selectedCulture,
+                5 => selectedRegion?.tradeZone,
+                _ => selectedRegion,
             };
-			selectedObject ??= selectionManager.GetSelectedRegion();
 			
 			nameLabel.Text = selectedObject.name;
 			if (selectedObject is State s)

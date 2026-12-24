@@ -7,12 +7,12 @@ public interface IMapMode
     public readonly static float UnselectedDarkness = 0.4f;
 
     public static SimManager simManager;
-    public static SelectionManager selectionManager;
+    //public static SelectionManager selectionManager;
 
     public string Id { get; }
     public float Opacity { get; }
     public int FocusTabId { get; }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false);  
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject = null, bool isCenter = false);  
     public bool CanSelectRegion(Region region);
     public string GetHoverText(Region region);
 }

@@ -12,7 +12,7 @@ public class RealmMapMode : IMapMode
     {
         return region.habitable;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
         borderId = (0,0);
@@ -33,10 +33,9 @@ public class RealmMapMode : IMapMode
                 color = region.claimant.capitalColor;
             }
         }                 
-        if (IMapMode.selectionManager.IsRegionSelected())
+        if (focusedObject != null)
         {
-            State selectedState = IMapMode.selectionManager.GetSelectedState();
-            if (selectedState != null && region.owner != null && !IMapMode.selectionManager.focusRegions)
+            if (focusedObject is State selectedState && region.owner != null)
             {
                 // Darkens unrelated states
                 if (region.owner != null && region.owner.GetOverlord() != selectedState.GetOverlord())
@@ -46,7 +45,7 @@ public class RealmMapMode : IMapMode
             }
             else
             {
-                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                if (region != focusedObject)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                        

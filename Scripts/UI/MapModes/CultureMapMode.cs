@@ -11,7 +11,7 @@ public class CultureMapMode : IMapMode
     {
         return region.population > 0;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
         borderId = (0,0);
@@ -26,11 +26,9 @@ public class CultureMapMode : IMapMode
             color = new Color(0, 0, 0, 1);
         }
 
-        if (IMapMode.selectionManager.IsRegionSelected())
+        if (focusedObject != null)
         {
-            Culture culture = IMapMode.selectionManager.GetSelectedCulture();
-            
-            if (!IMapMode.selectionManager.focusRegions)
+            if (focusedObject is Culture culture)
             {
                 if (region.cultures.TryGetValue(culture, out long population) && population > 0 && region.largestCulture != culture && region.habitable)
                 {
@@ -44,7 +42,7 @@ public class CultureMapMode : IMapMode
             } 
             else
             {
-                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                if (region != focusedObject)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                        

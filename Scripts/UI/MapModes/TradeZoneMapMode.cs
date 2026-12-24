@@ -11,7 +11,7 @@ public class TradeZoneMapMode : IMapMode
     {
         return region.population > 0;
     }
-    public Color GetColor(Region region, out (int,int) borderId, bool isCenter = false)
+    public Color GetColor(Region region, out (int,int) borderId, NamedObject focusedObject, bool isCenter = false)
     {
         Color color = IMapMode.BaseColor;
         borderId = (0,0);
@@ -26,10 +26,9 @@ public class TradeZoneMapMode : IMapMode
         }   
         if (region.isTradeZoneCenter && isCenter) color = new Color("Yellow");
 
-        if (IMapMode.selectionManager.IsRegionSelected())
+        if (focusedObject != null)
         {
-            TradeZone selectedTradeZone = IMapMode.selectionManager.GetSelectedTradeZone();
-            if (selectedTradeZone != null && region.tradeZone != null && !IMapMode.selectionManager.focusRegions)
+            if (focusedObject is TradeZone selectedTradeZone && region.tradeZone != null)
             {
                 // Darkens unrelated states
                 if (region.tradeZone != selectedTradeZone)
@@ -39,7 +38,7 @@ public class TradeZoneMapMode : IMapMode
             } 
             else
             {
-                if (region != IMapMode.selectionManager.GetSelectedRegion())
+                if (region != focusedObject)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], IMapMode.UnselectedDarkness);
                 }                        

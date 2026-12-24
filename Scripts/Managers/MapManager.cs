@@ -20,6 +20,7 @@ public partial class MapManager : Node2D
     [Export] public Sprite2D terrainSprite;
     [Export] SimManager simManager;
     [Export] PlayerCamera playerCamera;
+    [Export] InfoHolder infoHolder;
 
     [ExportCategory("Rendering")]
     [Export] int tileResolution = 4;
@@ -63,7 +64,7 @@ public partial class MapManager : Node2D
     public override void _Ready()
     {
         regionOverlay = GetNode<Sprite2D>("Region Map");
-        simManager.simStarted += InitMapManager;
+        simManager.SimStarted += InitMapManager;
         RegisterMapMode(new PopulationMapMode());
         RegisterMapMode(new WealthMapMode());
         RegisterMapMode(new TradeZoneMapMode());
@@ -94,7 +95,7 @@ public partial class MapManager : Node2D
         terrainImage = ((TerrainMap)simManager.terrainMap).terrainMap.Texture.GetImage();
 
         IMapMode.simManager = simManager;
-        IMapMode.selectionManager = selectionManager;
+        //IMapMode.selectionManager = selectionManager;
         InitShader();
         
         initialized = true;
@@ -251,7 +252,7 @@ public partial class MapManager : Node2D
         borderId = (0,0);
         if (region == null || mapMode == null) return new Color(0, 0, 0, 0);
 
-        Color color = mapMode.GetColor(region, out borderId, isCenter); 
+        Color color = mapMode.GetColor(region, out borderId, infoHolder.selectedObject, isCenter); 
         if (selectionManager.hoveredRegion == region) color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.3f);
         return color;
     }

@@ -110,6 +110,14 @@ public partial class War : NamedObject
                 }
             }        
         }
+        // Truces
+        foreach (State enemy in enemySide)
+        {
+            if (state.relations.TryGetValue(enemy, out DiplomaticRelations relations))
+            {
+                relations.SetTruce(TimeManager.YearsToTicks(Defines.TruceLengthYears));
+            }
+        }
         if (IsRebellion()) state.rebellious = false;    
 
         participants.Remove(state);
@@ -153,6 +161,16 @@ public partial class War : NamedObject
     }
     public void EndWar()
     {
+        foreach (State attacker in attackers)
+        {
+            foreach (State defender in defenders)
+            {
+                if (attacker.relations.TryGetValue(defender, out DiplomaticRelations relations))
+                {
+                    relations.SetTruce(TimeManager.YearsToTicks(Defines.TruceLengthYears));
+                }
+            }
+        }
         dead = true;
         foreach (State state in participants.ToArray())
         {

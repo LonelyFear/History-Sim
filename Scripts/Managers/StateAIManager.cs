@@ -27,7 +27,7 @@ public static class StateAIManager
                 {
                     ChangeOpinion(state, target, relations);
                 }
-                if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target) && !state.declaredWar)
+                if (relations.opinion < Defines.MaxWarOpinion && state.CanFightState(target) && !state.declaredWar && simManager.simData.allowWars)
                 {
                     CheckDeclareWar(state, target, relations);
                 }
@@ -155,16 +155,6 @@ public static class StateAIManager
                 break;
         }    
 
-        foreach (State attacker in war.attackers)
-        {
-            foreach (State defender in war.defenders)
-            {
-                if (attacker.relations.TryGetValue(defender, out DiplomaticRelations relations))
-                {
-                    relations.SetTruce(TimeManager.YearsToTicks(Defines.TruceLengthYears));
-                }
-            }
-        }
         _ = new EndWarEvent(war, whitePeace);
         war.EndWar();    
     }
