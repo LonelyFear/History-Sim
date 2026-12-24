@@ -35,10 +35,10 @@ public class RealmMapMode : IMapMode
         }                 
         if (focusedObject != null)
         {
-            if (focusedObject is State selectedState && region.owner != null)
+            if (focusedObject is Polity selectedPolity && region.owner != null)
             {
                 // Darkens unrelated states
-                if (region.owner != null && region.owner.GetOverlord() != selectedState.GetOverlord())
+                if (region.owner != null && region.owner.GetPolity() != selectedPolity)
                 {
                     color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.7f);
                 }                      

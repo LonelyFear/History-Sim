@@ -13,7 +13,7 @@ public partial class DebugLabel : Label
         if (map != null)
         {
             Position = GetGlobalMousePosition();
-            Region region = selectionManager.hoveredRegion;
+            Region region = selectionManager.HoveredRegion;
             
             if (region != null && region.owner != null){
                 Text = "\n Claimant: " + (region.claimant == null ? "None" : region.claimant.name);

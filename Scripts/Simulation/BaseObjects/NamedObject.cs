@@ -26,12 +26,12 @@ public abstract class NamedObject
     [Key(5)] public string description { get; set; }
     [Key(6)] public List<HistoricalEvent> historicalEvents = [];
     public static Random rng = null;
+    [IgnoreMember] public bool deleted = false;
     [IgnoreMember] public readonly object locker = new();
     [IgnoreMember] protected Vector2I worldSize = SimManager.worldSize / RegionGenerator.tilesPerRegion;
     
     public virtual void PrepareForSave() {}
     public virtual void LoadFromSave() {}
-
     public int TicksBetween(int start, int end)
     {
         return end - start;

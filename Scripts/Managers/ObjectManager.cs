@@ -93,8 +93,6 @@ public static class ObjectManager
             {
                 pop.region.owner.rulingPop = null;
             }
-            
-
         }
         pop.region?.RemovePop(pop);
         pop.culture?.RemovePop(pop);
@@ -123,6 +121,7 @@ public static class ObjectManager
         {
             culture.RemovePop(pop);
         }
+        culture.deleted = true;
         simManager.cultureIds.Remove(culture.id);
     }
     public static Culture GetCulture(ulong? id)
@@ -203,6 +202,7 @@ public static class ObjectManager
         {
             deletedState.RemoveClaim(claim);
         }      
+        deletedState.deleted = true;
         simManager.InvokeObjectDeleted(deletedState.id);
         simManager.statesIds.Remove(deletedState.id);
     }
@@ -263,6 +263,7 @@ public static class ObjectManager
             Character parent = GetCharacter(parentId);
             parent.childIds.Remove(character.id);
         }
+        character.deleted = true;
         simManager.InvokeObjectDeleted(character.id);
         simManager.characterIds.Remove(character.id, out _);
     }
@@ -289,6 +290,7 @@ public static class ObjectManager
         {
             alliance.RemoveMember(member);
         }
+        alliance.deleted = true;
         simManager.InvokeObjectDeleted(alliance.id);
         simManager.allianceIds.Remove(alliance.id);
     }
@@ -349,6 +351,7 @@ public static class ObjectManager
         {
             tradeZone.RemoveRegion(region);
         }
+        tradeZone.deleted = true;
         simManager.InvokeObjectDeleted(tradeZone.id);
         simManager.tradeZoneIds.Remove(tradeZone.id);     
     }
@@ -380,6 +383,7 @@ public static class ObjectManager
     public static void ForgetWar(War war)
     {
         if (!war.dead) war.EndWar();
+        war.deleted = true;
         simManager.warIds.Remove(war.id, out _);          
     }
     public static Ocean CreateOcean(IEnumerable<Region> waterRegions, IEnumerable<Region> coastalRegions)

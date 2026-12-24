@@ -35,8 +35,7 @@
 [ext_resource type="PackedScene" uid="uid://ck3kuiv6l2wdg" path="res://Scenes/debug_panel.tscn" id="32_lmoi6"]
 [ext_resource type="PackedScene" uid="uid://cg58jr6joj8xi" path="res://Scenes/pause_menus.tscn" id="34_i26dy"]
 [ext_resource type="PackedScene" uid="uid://cnrouajs7jrl2" path="res://Scenes/info_holder.tscn" id="35_631el"]
-[ext_resource type="Script" uid="uid://dwvgf3vy5d01n" path="res://Scripts/UI/Editor/GlobalOptions.cs" id="36_lmoi6"]
-[ext_resource type="Script" uid="uid://cp5d3owk6skv6" path="res://Scripts/UI/StateEditor.cs" id="37_6uxt2"]
+[ext_resource type="PackedScene" uid="uid://bir8xx3qwmln0" path="res://Scenes/editor_container.tscn" id="36_lmoi6"]
 [ext_resource type="Script" uid="uid://b7otfafxlep3u" path="res://Scripts/UI/HoverText.cs" id="42_jcvim"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mucmn"]
@@ -55,8 +54,9 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[node name="Game" type="Node2D" unique_id=350215680]
+[node name="Game" type="Node2D" unique_id=350215680 node_paths=PackedStringArray("uiLayer")]
 script = ExtResource("1_rku1e")
+uiLayer = NodePath("UI")
 
 [node name="PlayerCamera" parent="." unique_id=423552337 instance=ExtResource("13_rfjv2")]
 unique_name_in_owner = true
@@ -92,7 +92,7 @@ visible = false
 script = ExtResource("2_fkdbe")
 timeManager = NodePath("../TimeManager")
 
-[node name="SelectionManager" type="Node2D" parent="." unique_id=288866782 node_paths=PackedStringArray("playerCamera", "simManager", "mapManager")]
+[node name="SelectionManager" type="Node" parent="." unique_id=2058835713 node_paths=PackedStringArray("playerCamera", "simManager", "mapManager")]
 script = ExtResource("5_tgy6u")
 playerCamera = NodePath("../PlayerCamera")
 simManager = NodePath("../SimManager")
@@ -110,9 +110,8 @@ selectionManager = NodePath("../SelectionManager")
 terrainMap = NodePath("../TerrainMap")
 mapManager = NodePath("../MapManager")
 
-[node name="MapManager" type="Node2D" parent="." unique_id=618181759 node_paths=PackedStringArray("timeManager", "selectionManager", "regionOverlay", "terrainSprite", "simManager", "playerCamera", "infoHolder")]
+[node name="MapManager" type="Node" parent="." unique_id=2016012295 node_paths=PackedStringArray("timeManager", "selectionManager", "regionOverlay", "terrainSprite", "simManager", "playerCamera", "infoHolder")]
 unique_name_in_owner = true
-z_index = 2
 script = ExtResource("6_85qyi")
 timeManager = NodePath("../TimeManager")
 selectionManager = NodePath("../SelectionManager")
@@ -242,7 +241,7 @@ popup/item_5/id = 5
 popup/item_6/text = "Unlimited"
 popup/item_6/id = 6
 
-[node name="Action Panel" type="Panel" parent="UI/Bars" unique_id=934192393 node_paths=PackedStringArray("encyclopediaManager", "simManager", "editorContainer")]
+[node name="ActionPanel" type="Panel" parent="UI/Bars" unique_id=934192393 node_paths=PackedStringArray("encyclopediaManager", "simManager", "editorContainer")]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.9
@@ -258,7 +257,7 @@ pauseMenuScene = ExtResource("34_i26dy")
 simManager = NodePath("../../../SimManager")
 editorContainer = NodePath("../../EditorContainer")
 
-[node name="ActionBarMargins" type="MarginContainer" parent="UI/Bars/Action Panel" unique_id=1315838029]
+[node name="ActionBarMargins" type="MarginContainer" parent="UI/Bars/ActionPanel" unique_id=1315838029]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -270,44 +269,44 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="ActionBar" type="HBoxContainer" parent="UI/Bars/Action Panel/ActionBarMargins" unique_id=838619392]
+[node name="ActionBar" type="HBoxContainer" parent="UI/Bars/ActionPanel/ActionBarMargins" unique_id=838619392]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="WorldStatsContainer" type="VBoxContainer" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=1108151928]
+[node name="WorldStatsContainer" type="VBoxContainer" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=1108151928]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 
-[node name="WorldPopulationLabel" type="Label" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar/WorldStatsContainer" unique_id=168640863]
+[node name="WorldPopulationLabel" type="Label" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar/WorldStatsContainer" unique_id=168640863]
 unique_name_in_owner = true
 layout_mode = 2
 text = "World Population: 1,000,000"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar/WorldStatsContainer" unique_id=25625254]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar/WorldStatsContainer" unique_id=25625254]
 layout_mode = 2
 alignment = 1
 
-[node name="WarCountLabel" type="Label" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=755564262]
+[node name="WarCountLabel" type="Label" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=755564262]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Wars: 0"
 horizontal_alignment = 1
 
-[node name="VSeparator" type="VSeparator" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=220868113]
+[node name="VSeparator" type="VSeparator" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=220868113]
 layout_mode = 2
 
-[node name="StateCountLabel" type="Label" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=2075617553]
+[node name="StateCountLabel" type="Label" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar/WorldStatsContainer/HBoxContainer" unique_id=2075617553]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "States: 0"
 horizontal_alignment = 1
 
-[node name="StartStatsSeparator2" type="VSeparator" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=1720137311]
+[node name="StartStatsSeparator2" type="VSeparator" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=1720137311]
 layout_mode = 2
 
-[node name="ShowRegionsCheckbox" type="CheckBox" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=761628914]
+[node name="ShowRegionsCheckbox" type="CheckBox" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=761628914]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -316,13 +315,10 @@ theme_override_font_sizes/font_size = 30
 button_pressed = true
 text = " Show Overlay"
 
-[node name="ButtonMargins" type="MarginContainer" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=1721996382]
+[node name="StartStatsSeparator" type="VSeparator" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=2095709475]
 layout_mode = 2
 
-[node name="StartStatsSeparator" type="VSeparator" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=2095709475]
-layout_mode = 2
-
-[node name="EncyclopediaButton" type="Button" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=189557080]
+[node name="EncyclopediaButton" type="Button" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=189557080]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(65, 0)
 layout_mode = 2
@@ -335,7 +331,7 @@ icon = ExtResource("29_ym3tv")
 icon_alignment = 1
 expand_icon = true
 
-[node name="StatisticsButton" type="Button" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=636329146]
+[node name="StatisticsButton" type="Button" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=636329146]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(65, 0)
 layout_mode = 2
@@ -349,10 +345,10 @@ icon = ExtResource("30_bwj6o")
 icon_alignment = 1
 expand_icon = true
 
-[node name="StatsEditSeparator" type="VSeparator" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=232604395]
+[node name="StatsEditSeparator" type="VSeparator" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=232604395]
 layout_mode = 2
 
-[node name="EditorButton" type="Button" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=713008555]
+[node name="EditorButton" type="Button" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=713008555]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -361,12 +357,12 @@ theme_override_font_sizes/font_size = 30
 toggle_mode = true
 text = "Editor"
 
-[node name="DeadSpace" type="VSeparator" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=1661888771]
+[node name="DeadSpace" type="VSeparator" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=1661888771]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/separator = SubResource("StyleBoxEmpty_fkdbe")
 
-[node name="MenuButton" type="Button" parent="UI/Bars/Action Panel/ActionBarMargins/ActionBar" unique_id=1471884785]
+[node name="MenuButton" type="Button" parent="UI/Bars/ActionPanel/ActionBarMargins/ActionBar" unique_id=1471884785]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
@@ -525,10 +521,11 @@ script = ExtResource("28_v2cs8")
 mapMode = "trade_zone"
 metadata/_custom_type_script = "uid://ca5m1ajlbmt5n"
 
-[node name="InfoHolder" parent="UI" unique_id=770875322 node_paths=PackedStringArray("mapManager", "selectionManager", "encyclopedia") instance=ExtResource("35_631el")]
+[node name="InfoHolder" parent="UI" unique_id=770875322 node_paths=PackedStringArray("mapManager", "selectionManager", "encyclopedia", "editorContainer") instance=ExtResource("35_631el")]
 mapManager = NodePath("../../MapManager")
 selectionManager = NodePath("../../SelectionManager")
 encyclopedia = NodePath("../../Encyclopedia")
+editorContainer = NodePath("../EditorContainer")
 
 [node name="HoverText" type="RichTextLabel" parent="UI" unique_id=1534067496 node_paths=PackedStringArray("selectionManager", "mapManager")]
 anchors_preset = -1
@@ -554,148 +551,16 @@ mapManager = NodePath("../../MapManager")
 timeManager = NodePath("../../TimeManager")
 simManager = NodePath("../../SimManager")
 
-[node name="Debug Label" type="Label" parent="UI" unique_id=2144837463 node_paths=PackedStringArray("selectionManager", "map")]
+[node name="Debug Label" type="Label" parent="UI" unique_id=2144837463 node_paths=PackedStringArray("selectionManager", "map", "simManager")]
 offset_right = 40.0
 offset_bottom = 23.0
 theme = ExtResource("4_exi56")
 script = ExtResource("22_vm72l")
 selectionManager = NodePath("../../SelectionManager")
 map = NodePath("../../MapManager")
+simManager = NodePath("../../SimManager")
 
-[node name="EditorContainer" type="TabContainer" parent="UI" unique_id=389936714]
-offset_left = 694.0
-offset_top = 418.0
-offset_right = 1122.0
-offset_bottom = 649.0
-theme = ExtResource("4_exi56")
-theme_override_constants/side_margin = 0
-theme_override_font_sizes/font_size = 20
-current_tab = 1
-tab_0/title = "AI Settings"
-
-[node name="AISettings" type="Control" parent="UI/EditorContainer" unique_id=1329492787]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 0
-metadata/_tab_name = "AI Settings"
-
-[node name="GlobalOptions" type="ScrollContainer" parent="UI/EditorContainer/AISettings" unique_id=1866373644 node_paths=PackedStringArray("simManager")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-horizontal_scroll_mode = 3
-script = ExtResource("36_lmoi6")
-simManager = NodePath("../../../../SimManager")
-
-[node name="MarginContainer" type="MarginContainer" parent="UI/EditorContainer/AISettings/GlobalOptions" unique_id=1180951426]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme = ExtResource("4_exi56")
-
-[node name="VBoxContainer2" type="VBoxContainer" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer" unique_id=389777417]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1548021049]
-layout_mode = 2
-theme = ExtResource("4_exi56")
-theme_override_font_sizes/font_size = 30
-text = "Global Options"
-
-[node name="HSeparator" type="HSeparator" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=373739932]
-layout_mode = 2
-
-[node name="WarsCheckBox" type="CheckBox" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=680468490]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Allow states to go to war with eachother"
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Allow Wars"
-
-[node name="DiplomacyCheckBox" type="CheckBox" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1021549802]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Allow states to form and break alliances"
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "Allow Diplomacy"
-
-[node name="Label2" type="Label" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=16940401]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Global Actions"
-
-[node name="HSeparator2" type="HSeparator" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1952985326]
-layout_mode = 2
-
-[node name="EndWarButton" type="Button" parent="UI/EditorContainer/AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1104805059]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 25
-text = "End All Wars"
-
-[node name="States" type="Control" parent="UI/EditorContainer" unique_id=714033719]
-layout_mode = 2
-metadata/_tab_index = 1
-
-[node name="MarginContainer" type="MarginContainer" parent="UI/EditorContainer/States" unique_id=6447497]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="StateEditor" type="VBoxContainer" parent="UI/EditorContainer/States/MarginContainer" unique_id=525909499 node_paths=PackedStringArray("simManager", "selectionManager")]
-layout_mode = 2
-script = ExtResource("37_6uxt2")
-simManager = NodePath("../../../../../SimManager")
-selectionManager = NodePath("../../../../../SelectionManager")
-
-[node name="Label" type="Label" parent="UI/EditorContainer/States/MarginContainer/StateEditor" unique_id=1258561836]
-layout_mode = 2
-theme = ExtResource("4_exi56")
-theme_override_font_sizes/font_size = 30
-text = "State Editor"
-
-[node name="HSeparator" type="HSeparator" parent="UI/EditorContainer/States/MarginContainer/StateEditor" unique_id=853908384]
-layout_mode = 2
-
-[node name="StateSelect" type="HBoxContainer" parent="UI/EditorContainer/States/MarginContainer/StateEditor" unique_id=1417655568]
-layout_mode = 2
-
-[node name="StateLabel" type="Label" parent="UI/EditorContainer/States/MarginContainer/StateEditor/StateSelect" unique_id=1553590716]
-z_index = 2
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 25
-text = "Unclaimed"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="StateColor" type="ColorRect" parent="UI/EditorContainer/States/MarginContainer/StateEditor/StateSelect/StateLabel" unique_id=1126809724]
-z_index = -1
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 3
-color = Color(0.2673042, 0.26730424, 0.2673042, 1)
-
-[node name="StateSelectButton" type="Button" parent="UI/EditorContainer/States/MarginContainer/StateEditor/StateSelect" unique_id=182480188]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "Select"
+[node name="EditorContainer" parent="UI" unique_id=1373864002 instance=ExtResource("36_lmoi6")]
 
 [node name="Loading" type="CanvasLayer" parent="." unique_id=259550711]
 

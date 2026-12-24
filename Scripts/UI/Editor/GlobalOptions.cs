@@ -2,15 +2,16 @@ using Godot;
 using PixelHistory.Objects.Wars;
 using System;
 
-public partial class GlobalOptions : ScrollContainer
+public partial class GlobalOptions : EditorTab
 {
-    [Export] SimManager simManager;
     CheckBox warsCheckbox;
     CheckBox diplomacyCheckbox;
     Button endWarButton;
 
     public override void _Ready()
     {
+        base._Ready();
+        
         warsCheckbox = GetNode<CheckBox>("%WarsCheckBox");
         diplomacyCheckbox = GetNode<CheckBox>("%DiplomacyCheckBox");
         endWarButton = GetNode<Button>("%EndWarButton");

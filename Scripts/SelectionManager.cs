@@ -14,13 +14,12 @@ public partial class SelectionManager : Node
 	Vector2I worldSize;
 	Vector2 mousePos;
 	public Vector2I hoveredPos;
-
-	public Region hoveredRegion {get; private set;}
-	Region selectedRegion = null;
-	public Region pressedRegion = null;
 	public bool focusRegions = false;
 	public bool focusEnabled = true;
 
+	public Region HoveredRegion {get; private set;}
+	public Region SelectedRegion {get; private set;} = null;
+	public Region PressedRegion {get; private set;} = null;
     public event Action RegionSelected;  
     public event Action RegionDeselected;  
 
@@ -45,13 +44,13 @@ public partial class SelectionManager : Node
 
         if (hoveredPos.X >= 0 && hoveredPos.X < worldSize.X && hoveredPos.Y >= 0 && hoveredPos.Y < worldSize.Y)
         {
-            hoveredRegion = ObjectManager.GetRegion(hoveredPos.X, hoveredPos.Y);
+            HoveredRegion = ObjectManager.GetRegion(hoveredPos.X, hoveredPos.Y);
         }
 
-		pressedRegion = null;
+		PressedRegion = null;
 		if (Input.IsActionPressed("Select") && !pressBlocked)
         {
-            pressedRegion = hoveredRegion;
+            PressedRegion = HoveredRegion;
         }
     }
 	public void SelectRegion(Region region)
@@ -59,58 +58,57 @@ public partial class SelectionManager : Node
 		DeselectRegion();
 		if (CanSelectRegion(region))
 		{
-			selectedRegion = region;
+			SelectedRegion = region;
 			RegionSelected?.Invoke();
 		}
 	}
 	public void DeselectRegion()
 	{
-		if (selectedRegion != null) RegionDeselected?.Invoke();
-		selectedRegion = null;
+		if (SelectedRegion != null) RegionDeselected?.Invoke();
+		SelectedRegion = null;
 	}
 	public bool CanSelectRegion(Region region)
 	{
-		if (region == null || !selectionEnabled) return false;
-        return mapManager.mapMode.CanSelectRegion(region);
+        return region != null && selectionEnabled;
     }
     public override void _UnhandledInput(InputEvent evnt)
     {
-        if (evnt.IsActionReleased("Select") && hoveredRegion != null)
+        if (evnt.IsActionReleased("Select") && HoveredRegion != null)
         {
-            SelectRegion(hoveredRegion);
+            SelectRegion(HoveredRegion);
         }
     }
 	public bool IsRegionSelected()
 	{
-		return selectedRegion != null;
+		return SelectedRegion != null;
 	}
 	public Region GetSelectedRegion()
 	{
-		return selectedRegion;
+		return SelectedRegion;
 	}
 	public Culture GetSelectedCulture()
 	{
-		if (selectedRegion == null) return null;
-		return selectedRegion.largestCulture;
+		if (SelectedRegion == null) return null;
+		return SelectedRegion.largestCulture;
 	}
 	public TradeZone GetSelectedTradeZone()
 	{
-		if (selectedRegion == null) return null;
-		return selectedRegion.tradeZone;
+		if (SelectedRegion == null) return null;
+		return SelectedRegion.tradeZone;
 	}
 	public State GetSelectedState()
 	{
-		if (selectedRegion == null) return null;
-		return selectedRegion.owner;
+		if (SelectedRegion == null) return null;
+		return SelectedRegion.owner;
 	}
 	public Polity GetSelectedPolity()
 	{
-		if (selectedRegion == null || selectedRegion.owner == null) return null;
-		return selectedRegion.owner.GetPolity();
+		if (SelectedRegion == null || SelectedRegion.owner == null) return null;
+		return SelectedRegion.owner.GetPolity();
 	}
 	public Alliance GetSelectedAlliance(AllianceType type)
 	{
-		if (selectedRegion == null || selectedRegion.owner == null) return null;
-		return selectedRegion.owner.GetOverlord().GetAllianceOfType(type);
+		if (SelectedRegion == null || SelectedRegion.owner == null) return null;
+		return SelectedRegion.owner.GetOverlord().GetAllianceOfType(type);
 	}
 }

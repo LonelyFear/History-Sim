@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://bir8xx3qwmln0"]
+
+[ext_resource type="Theme" uid="uid://bdgixxci07rw6" path="res://Godot Themes/main_menu.theme" id="1_llxib"]
+[ext_resource type="Script" uid="uid://dwvgf3vy5d01n" path="res://Scripts/UI/Editor/GlobalOptions.cs" id="2_4upro"]
+[ext_resource type="Script" uid="uid://cp5d3owk6skv6" path="res://Scripts/UI/StateEditor.cs" id="3_dy2qq"]
+
+[node name="EditorContainer" type="TabContainer" unique_id=1373864002]
+offset_left = 694.0
+offset_top = 418.0
+offset_right = 1122.0
+offset_bottom = 649.0
+theme = ExtResource("1_llxib")
+theme_override_constants/side_margin = 0
+theme_override_font_sizes/font_size = 20
+current_tab = 0
+tab_0/title = "AI Settings"
+
+[node name="AISettings" type="Control" parent="." unique_id=1239930479]
+layout_mode = 2
+script = ExtResource("2_4upro")
+metadata/_custom_type_script = "uid://blswy3ubi5qm2"
+metadata/_tab_index = 0
+metadata/_tab_name = "AI Settings"
+
+[node name="GlobalOptions" type="ScrollContainer" parent="AISettings" unique_id=524921259]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="AISettings/GlobalOptions" unique_id=825039126]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_llxib")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="AISettings/GlobalOptions/MarginContainer" unique_id=1691900211]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1277847156]
+layout_mode = 2
+theme = ExtResource("1_llxib")
+theme_override_font_sizes/font_size = 30
+text = "Global Options"
+
+[node name="HSeparator" type="HSeparator" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=271357149]
+layout_mode = 2
+
+[node name="WarsCheckBox" type="CheckBox" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1485973812]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Allow states to go to war with eachother"
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Allow Wars"
+
+[node name="DiplomacyCheckBox" type="CheckBox" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=2008953336]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Allow states to form and break alliances"
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Allow Diplomacy"
+
+[node name="Label2" type="Label" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1536268805]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Global Actions"
+
+[node name="HSeparator2" type="HSeparator" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1436717881]
+layout_mode = 2
+
+[node name="EndWarButton" type="Button" parent="AISettings/GlobalOptions/MarginContainer/VBoxContainer2" unique_id=1174131085]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "End All Wars"
+
+[node name="StateEditor" type="Control" parent="." unique_id=297006755]
+visible = false
+layout_mode = 2
+script = ExtResource("3_dy2qq")
+metadata/_custom_type_script = "uid://blswy3ubi5qm2"
+metadata/_tab_index = 1
+
+[node name="Margin" type="MarginContainer" parent="StateEditor" unique_id=504030082]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ToolContainer" type="VBoxContainer" parent="StateEditor/Margin" unique_id=122334773]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="StateEditor/Margin/ToolContainer" unique_id=1382377877]
+layout_mode = 2
+theme = ExtResource("1_llxib")
+theme_override_font_sizes/font_size = 30
+text = "State Editor"
+
+[node name="HSeparator" type="HSeparator" parent="StateEditor/Margin/ToolContainer" unique_id=143946388]
+layout_mode = 2
+
+[node name="StateSelect" type="HBoxContainer" parent="StateEditor/Margin/ToolContainer" unique_id=289196359]
+layout_mode = 2
+
+[node name="StateLabel" type="Label" parent="StateEditor/Margin/ToolContainer/StateSelect" unique_id=1038200918]
+z_index = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 25
+text = "Unclaimed"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StateColor" type="ColorRect" parent="StateEditor/Margin/ToolContainer/StateSelect/StateLabel" unique_id=414744315]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+color = Color(0.2673042, 0.26730424, 0.2673042, 1)
+
+[node name="StateSelectButton" type="Button" parent="StateEditor/Margin/ToolContainer/StateSelect" unique_id=1853974446]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Select"

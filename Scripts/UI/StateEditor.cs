@@ -1,12 +1,8 @@
 using Godot;
-using Godot.Collections;
 using PixelHistory.Objects.States.Base;
-using System;
 
-public partial class StateEditor : VBoxContainer
+public partial class StateEditor : EditorTab
 {
-    [Export] SimManager simManager;
-    [Export] SelectionManager selectionManager;
     Button selectStateButton;
     Button toggleDrawButton;
 
@@ -16,9 +12,11 @@ public partial class StateEditor : VBoxContainer
 
     public override void _Ready()
     {
+        base._Ready();
+
         selectStateButton = GetNode<Button>("%StateSelectButton");
-        stateLabel = GetNode<Label>("StateSelect/StateLabel");
-        stateColor = GetNode<ColorRect>("StateSelect/StateLabel/StateColor");
+        stateLabel = GetNode<Label>("Margin/ToolContainer/StateSelect/StateLabel");
+        stateColor = stateLabel.GetNode<ColorRect>("StateColor");
 
         UpdateDisplay();
 

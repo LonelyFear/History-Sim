@@ -1,4 +1,4 @@
-using System.ComponentModel;
+using System;
 using Godot;
 
 public partial class ActionPanel : Panel
@@ -16,7 +16,6 @@ public partial class ActionPanel : Panel
     Label worldPopulationLabel;
     Label warCountLabel;
     Label stateCountLabel;
-    
 
     public override void _Ready()
     {
@@ -32,12 +31,16 @@ public partial class ActionPanel : Panel
         // Connection
         encyclopediaButton.Pressed += OnEncyclopediaClick;
         menuButton.Pressed += TogglePauseMenu;
+        
+        editorButton.Toggled += toggle =>
+        {
+            editorContainer.Visible = toggle;
+        };
+        editorContainer.Visible = false;
     }
     public override void _Process(double delta)
     {
         if (simManager == null) return;
-        editorContainer.Visible = editorButton.ButtonPressed;
-
         worldPopulationLabel.Text = $"World Population: {simManager.worldPopulation:#,##0}";
         warCountLabel.Text = $"Wars: {simManager.warIds.Count:#,##0}";
         stateCountLabel.Text = $"States: {simManager.statesIds.Count:#,##0}";

@@ -61,6 +61,7 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 .godot/mono/temp/obj/Debug/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Nations.AssemblyInfo.cs
+Scenes/EditorTab.cs
 Scripts/
  Interfaces/ISaveable.cs
  Managers/

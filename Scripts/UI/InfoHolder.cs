@@ -8,6 +8,7 @@ public partial class InfoHolder : VBoxContainer
 	[Export] MapManager mapManager;
 	[Export] SelectionManager selectionManager;
 	[Export] public EncyclopediaManager encyclopedia;
+	[Export] Control editorContainer;
 
 	TabBar focusTabBar;
 	Label nameLabel;
@@ -20,6 +21,7 @@ public partial class InfoHolder : VBoxContainer
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		Visible = false;
 		focusTabBar = GetNode<TabBar>("TabBar");
 		nameLabel = GetNode<Label>("%Name");
 		typeLabel = GetNode<Label>("%Type");
@@ -47,45 +49,57 @@ public partial class InfoHolder : VBoxContainer
 				infoPanel.selectionManager = selectionManager;
 			}
 		}
-		closeInfoButton.Pressed += () => selectionManager.SelectRegion(null);
-	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
+		closeInfoButton.Pressed += () =>
+		{
+			Visible = false;
+		};
+		selectionManager.RegionSelected += () =>
+		{
+			if (!editorContainer.Visible) selectedRegion = selectionManager.SelectedRegion;
+			Visible = selectedRegion != null && mapManager.mapMode.CanSelectRegion(selectedRegion);
+		};
+	}
 	public override void _Process(double delta)
 	{
-		Visible = selectedRegion != null;
-		if (Visible)
-		{
-			State selectedState = selectedRegion.owner;
-			Alliance selectedAlliance = selectedRegion.owner?.GetOverlord().GetAllianceOfType(AllianceType.ALLIANCE);
-			Culture selectedCulture = selectedRegion?.largestCulture;
-			focusTabBar.SetTabDisabled(1, selectedRegion == null);
-			focusTabBar.SetTabDisabled(2, selectedAlliance == null);
-			focusTabBar.SetTabDisabled(3, selectedAlliance == null);
-			focusTabBar.SetTabDisabled(4, selectedCulture == null);
-			focusTabBar.SetTabDisabled(5, true);
+		if (selectedObject != null && selectedObject.deleted) selectedObject = null;
 
-            selectedObject = focusTabBar.CurrentTab switch
-            {
-                1 => selectedState,
-                2 => selectedState?.GetPolity(),
-                3 => selectedAlliance,
-                4 => selectedCulture,
-                5 => selectedRegion?.tradeZone,
-                _ => selectedRegion,
-            };
-			
-			nameLabel.Text = selectedObject.name;
-			if (selectedObject is State s)
-			{
-				nameLabel.Text = s.baseName;
-			}
-			if (selectedObject is Alliance a && a.type == AllianceType.REALM)
-			{
-				nameLabel.Text = a.leadState.baseName;
-			}
-			typeLabel.Text = selectedObject.GetTypeName();
-        }
+		if (Visible) Update();
+		else selectedObject = null;
+	}
+	void Update()
+	{
+		State selectedState = selectedRegion.owner;
+		Alliance selectedAlliance = selectedRegion.owner?.GetOverlord().GetAllianceOfType(AllianceType.ALLIANCE);
+		Culture selectedCulture = selectedRegion?.largestCulture;
+		focusTabBar.SetTabDisabled(1, selectedRegion == null);
+		focusTabBar.SetTabDisabled(2, selectedState == null);
+		focusTabBar.SetTabDisabled(3, selectedAlliance == null);
+		focusTabBar.SetTabDisabled(4, selectedCulture == null);
+		focusTabBar.SetTabDisabled(5, true);
+
+		selectedObject = focusTabBar.CurrentTab switch
+		{
+			1 => selectedState,
+			2 => selectedState?.GetPolity(),
+			3 => selectedAlliance,
+			4 => selectedCulture,
+			5 => selectedRegion?.tradeZone,
+			_ => selectedRegion,
+		};
+		selectedObject ??= selectedRegion;
+		
+		nameLabel.Text = selectedObject.name;
+		typeLabel.Text = selectedObject.GetTypeName();	
+		if (selectedObject is State s)
+		{
+			nameLabel.Text = s.baseName;
+		}
+		if (selectedObject is Alliance a && a.type == AllianceType.REALM)
+		{
+			typeLabel.Text = "Realm";
+			nameLabel.Text = a.leadState.baseName;
+		}
 	}
 	public void OnMapModeChanged(IMapMode newMapMode)
 	{

@@ -9,7 +9,7 @@ public partial class HoverText : RichTextLabel
 	[Export] MapManager mapManager;
 	public override void _Process(double delta)
 	{
-		Region hoveredRegion = selectionManager.hoveredRegion;
+		Region hoveredRegion = selectionManager.HoveredRegion;
 		if (hoveredRegion != null)
 		{
 			int xPos = hoveredRegion.gridPos.X;

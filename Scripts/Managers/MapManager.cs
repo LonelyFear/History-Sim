@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 [GlobalClass]
-public partial class MapManager : Node2D
+public partial class MapManager : Node
 {
     
     [ExportCategory("References")]
@@ -85,7 +85,7 @@ public partial class MapManager : Node2D
         if (dimensionsBuffer.IsValid) rd.FreeRid(dimensionsBuffer);
         if (terrainTexture.IsValid) rd.FreeRid(terrainTexture);
 
-        Scale = simManager.terrainMap.Scale/tileResolution;
+        regionOverlay.Scale = 16 * (simManager.terrainMap.Scale/tileResolution);
 
         worldSize = SimManager.worldSize;
         borderValues = new (int,int)[worldSize.X * worldSize.Y];
@@ -253,7 +253,7 @@ public partial class MapManager : Node2D
         if (region == null || mapMode == null) return new Color(0, 0, 0, 0);
 
         Color color = mapMode.GetColor(region, out borderId, infoHolder.selectedObject, isCenter); 
-        if (selectionManager.hoveredRegion == region) color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.3f);
+        if (selectionManager.HoveredRegion == region) color = Utility.MultiColourLerp([color, new Color(0, 0, 0)], 0.3f);
         return color;
     }
     public void UpdateRegionColor(Region region)
