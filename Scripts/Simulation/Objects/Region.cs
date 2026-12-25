@@ -52,15 +52,12 @@ public partial class Region : PopObject, ISaveable
     [Key(38)] public ulong? ownerId { get; set; }
     [Key(39)] public ulong? corePopId { get; set; }
     [Key(40)] public ulong? oceanId { get; set; }
-    [Key(41)] public ulong? seaZoneId { get; set; }
 
     [Key(42)] public Dictionary<string, float> naturalResources = [];
 
     // Demographics
     [IgnoreMember] public List<Region> borderingRegions { get; set; } = [];
     [IgnoreMember] public List<Region> connectedRegions { get; set; } = [];
-    [IgnoreMember] public List<Region> tradeBorderRegions { get; set; } = [];
-    //[IgnoreMember] public List<Region> borderingRegions { get; set; } = [];
     [IgnoreMember] Dictionary<Region, List<Region>> regionPaths = [];
 
     // Buildings
@@ -154,21 +151,7 @@ public partial class Region : PopObject, ISaveable
             oceanId = value?.id;
             _ocean = value;
         } 
-    } 
-    [IgnoreMember] SeaZone _seaZone;
-    [IgnoreMember] public SeaZone seaZone { 
-        get
-        {
-            if (_seaZone == null && seaZoneId != null) 
-                _seaZone = ObjectManager.GetSeaZone(seaZoneId);
-            return _seaZone;
-        } 
-        set
-        {
-            seaZoneId = value.id;
-            _seaZone = value;
-        } 
-    } 
+    }
     [Key(45)] public bool border { get; set; }
     [Key(46)] public bool frontier { get; set; }
     [IgnoreMember] public float arableLand { get; set; }
@@ -190,13 +173,6 @@ public partial class Region : PopObject, ISaveable
     }
     [Key(47)] public Tech tech;
     [IgnoreMember] readonly List<float> tradeWeights = [];
-    [IgnoreMember] public bool isSeaZoneCenter
-    {
-        get
-        {
-            return seaZone?.center == this;
-        }
-    }
     [IgnoreMember] public bool isSeaRoute = false;
     public override void PrepareForSave()
     {
@@ -311,33 +287,6 @@ public partial class Region : PopObject, ISaveable
                     if (border.coastal && border != this) connectedRegions.Add(border);
                 } 
             }
-        }
-    }
-    public void GetTradeBorders()
-    {
-        if (habitable || isSeaZoneCenter) tradeBorderRegions.AddRange(borderingRegions);
-        if (seaZone == null || (!coastal && !isSeaZoneCenter)) return;
-
-        List<SeaZone> checkedZones = [seaZone];
-        if (isSeaZoneCenter)
-        {
-            checkedZones = [..seaZone.borderZones];
-        }
-        List<Region> path;
-        foreach (SeaZone zone in checkedZones)
-        {
-            path = GetSeaPath(this, zone.center, 100);
-            foreach (Region seaRoute in path)
-            {
-                foreach (Region border in seaRoute.borderingRegions)
-                {
-                    if (path.Contains(border))
-                    {
-                        seaRoute.tradeBorderRegions.Add(border);
-                        border.isSeaRoute = true;
-                    } 
-                }
-            }            
         }
     }
     public void RemoveBorder(Region region)
@@ -899,7 +848,6 @@ public partial class Region : PopObject, ISaveable
 
             List<Region> borderArray = graph switch
             {
-                "trade" => current.tradeBorderRegions,
                 "connection" => current.connectedRegions,
                 _ => current.borderingRegions,
             };

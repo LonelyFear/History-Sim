@@ -414,30 +414,6 @@ public static class ObjectManager
         }
         return simManager.oceanIds.TryGetValue((ulong)id, out Ocean value) ? value : null;
     }
-    public static SeaZone CreateSeaZone(Region center)
-    {
-        float r = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
-        float g = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
-        float b = Mathf.Lerp(0.2f, 1f, simManager.rng.NextSingle());
-        SeaZone seaZone = new()
-        {
-            id = GetId(),
-            color = new Color(r, g, b),
-            center = center
-        };
-        center.seaZone = seaZone;
-        seaZone.regions.Add(center);
-        simManager.seaZoneIds.Add(seaZone.id, seaZone);
-        return seaZone;
-    }
-    public static SeaZone GetSeaZone(ulong? id)
-    {
-        if (id == null)
-        {
-            return null;
-        }
-        return simManager.seaZoneIds.TryGetValue((ulong)id, out SeaZone value) ? value : null;
-    }
     static ulong GetId()
     {
         lock (locker)

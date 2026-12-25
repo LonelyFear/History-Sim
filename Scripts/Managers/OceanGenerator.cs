@@ -58,6 +58,7 @@ public class OceanGenerator
         GD.Print("Ocean Generation Finished");
 
         // Sea Zones
+        /*
         Vector2I worldSize = simManager.worldGenerator.WorldSize;
 
         int tilesPerCellX = Mathf.FloorToInt(worldSize.X/(float)SeaZonesX);
@@ -132,5 +133,6 @@ public class OceanGenerator
             }
         });    
         GD.Print("Sea Zone Generation Finished");
+        */
     }
 }

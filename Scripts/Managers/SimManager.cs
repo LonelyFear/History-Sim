@@ -54,7 +54,6 @@ public partial class SimManager : Node
     public Dictionary<ulong, Alliance> allianceIds { get; set; } = [];
     public ConcurrentDictionary<ulong, War> warIds { get; set; } = [];
     public Dictionary<ulong, Ocean> oceanIds { get; set; } = [];
-    public Dictionary<ulong, SeaZone> seaZoneIds { get; set; } = [];
     public Dictionary<ulong, DiplomaticRelations> relationIds { get; set; } = []; 
     public SimData simData = new();
     public ConcurrentDictionary<ulong, HistoricalEvent> historicalEventIds = [];
@@ -120,7 +119,6 @@ public partial class SimManager : Node
         allianceIds.Values.ToList().ForEach(r => r.PrepareForSave());
         warIds.Values.ToList().ForEach(r => r.PrepareForSave());
         oceanIds.Values.ToList().ForEach(r => r.PrepareForSave());
-        seaZoneIds.Values.ToList().ForEach(r => r.PrepareForSave());
         regionIds.Values.ToList().ForEach(r => r.PrepareForSave());
 
         simData.currentTick = timeManager.ticks;
@@ -158,9 +156,6 @@ public partial class SimManager : Node
         FileAccess oceansSave = FileAccess.Open($"{path}/oceans.pxsave", FileAccess.ModeFlags.Write);
         oceansSave.StoreBuffer(MessagePackSerializer.Serialize(oceanIds, options));
 
-        FileAccess seaZone = FileAccess.Open($"{path}/seaZones.pxsave", FileAccess.ModeFlags.Write);
-        seaZone.StoreBuffer(MessagePackSerializer.Serialize(seaZoneIds, options));
-
         FileAccess diplomacySave = FileAccess.Open($"{path}/diplomacy.pxsave", FileAccess.ModeFlags.Write);
         diplomacySave.StoreBuffer(MessagePackSerializer.Serialize(relationIds, options));
 
@@ -188,7 +183,6 @@ public partial class SimManager : Node
         characterIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, Character>>(FileAccess.GetFileAsBytes($"{path}/characters.pxsave"), options);
         warIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, War>>(FileAccess.GetFileAsBytes($"{path}/wars.pxsave"), options);
         oceanIds = MessagePackSerializer.Deserialize<Dictionary<ulong, Ocean>>(FileAccess.GetFileAsBytes($"{path}/oceans.pxsave"), options);
-        seaZoneIds = MessagePackSerializer.Deserialize<Dictionary<ulong, SeaZone>>(FileAccess.GetFileAsBytes($"{path}/seaZones.pxsave"), options);
         relationIds = MessagePackSerializer.Deserialize<Dictionary<ulong, DiplomaticRelations>>(FileAccess.GetFileAsBytes($"{path}/diplomacy.pxsave"), options);
         historicalEventIds = MessagePackSerializer.Deserialize<ConcurrentDictionary<ulong, HistoricalEvent>>(FileAccess.GetFileAsBytes($"{path}/events.pxsave"), options);
         simLoadedFromSave = true;
@@ -297,7 +291,6 @@ public partial class SimManager : Node
         {
             foreach (Region region in regionIds.Values)
             {
-                region.GetTradeBorders();
                 region.GetConnections();
             }
         }

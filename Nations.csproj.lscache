@@ -116,7 +116,6 @@ Scripts/
    DiplomaticRelation.cs
    Pop.cs
    Region.cs
-   SeaZone.cs
    Tile.cs
  UI/
   Camera/PlayerCamera.cs
