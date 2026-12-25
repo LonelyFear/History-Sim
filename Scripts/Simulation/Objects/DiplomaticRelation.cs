@@ -27,6 +27,7 @@ public partial class DiplomaticRelations : ISaveable {
     {
         initiator = ObjectManager.GetState(initiatorId);
         recipient = ObjectManager.GetState(recipientId);
+        if (initiator == null || recipient == null) ObjectManager.BreakRelations(this);
     }
 
     public void ChangeOpinion(float value)

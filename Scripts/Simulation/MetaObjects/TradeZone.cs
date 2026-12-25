@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using MessagePack;
 using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
@@ -7,11 +8,9 @@ using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 public partial class TradeZone : NamedObject
 {
     [Key(7)] ulong centerId { get; set; }
-    [Key(8)] public ulong[] regionIds { get; set; }
+    [Key(8)] public ulong?[] regionIds { get; set; }
     [IgnoreMember] public HashSet<Region> regions { get; set; } = [];
     [Key(9)] public Color color { get; set; }
-    [Key(10)]  public ulong? controllerId { get; set; } = null;
-    [Key(11)] public float totalMarketWeight = 1f; 
        
     [IgnoreMember] Region _center;
     [IgnoreMember] public Region center
@@ -31,12 +30,12 @@ public partial class TradeZone : NamedObject
     public override void PrepareForSave()
     {
         base.PrepareForSave();
-        //economy.PrepareForSave();
+        regionIds = [..regions.Select(r => r.id)];
     }
     public override void LoadFromSave()
     {
         base.LoadFromSave();
-        //economy.LoadFromSave();
+        regions = [..regionIds.Select(ObjectManager.GetRegion)];
     }
 
     public void AddRegion(Region region)

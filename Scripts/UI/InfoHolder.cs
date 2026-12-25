@@ -43,7 +43,6 @@ public partial class InfoHolder : VBoxContainer
 		{
 			if (child is InfoPanelBox infoPanel)
 			{
-				GD.Print("Hi");
 				infoPanel.infoHolder = this;
 				infoPanel.mapManager = mapManager;
 				infoPanel.selectionManager = selectionManager;

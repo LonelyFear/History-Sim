@@ -201,7 +201,11 @@ public static class ObjectManager
         foreach (Region claim in deletedState.claims.ToArray())
         {
             deletedState.RemoveClaim(claim);
-        }      
+        }  
+        foreach (DiplomaticRelations relations in deletedState.relations.Values)
+        {
+            BreakRelations(relations);
+        }    
         deletedState.deleted = true;
         simManager.InvokeObjectDeleted(deletedState.id);
         simManager.statesIds.Remove(deletedState.id);
@@ -301,35 +305,28 @@ public static class ObjectManager
     }
     public static void EstablishRelations(State initiator, State target)
     {
-        try
+        if (initiator.relations.ContainsKey(target)) return;
+        
+        DiplomaticRelations relations = new()
         {
-            if (initiator.relations.ContainsKey(target)) return;
-            
-            DiplomaticRelations relations = new()
-            {
-                id = GetId(),
-                initiator = initiator,
-                recipient = target,
-                initiatorId = initiator.id,
-                recipientId = target.id
-            };
-            initiator.relations[target] = relations;
-            target.relations[initiator] = relations;
+            id = GetId(),
+            initiator = initiator,
+            recipient = target,
+            initiatorId = initiator.id,
+            recipientId = target.id
+        };
+        initiator.relations[target] = relations;
+        target.relations[initiator] = relations;
 
-            simManager.relationIds.Add(relations.id, relations);            
-        } catch (Exception e)
-        {
-            GD.PushError(e);
-        }
+        simManager.relationIds.Add(relations.id, relations);            
     }
     public static void BreakRelations(DiplomaticRelations relations)
     {
         State initiator = relations.initiator;
         State target = relations.recipient;
 
-        initiator.relations.Remove(target);
-        target.relations.Remove(initiator);
-        
+        if (target != null) initiator?.relations.Remove(target);
+        if (initiator != null) target?.relations.Remove(initiator);
         simManager.relationIds.Remove(relations.id);
     }
     public static TradeZone CreateTradeZone(Region region)

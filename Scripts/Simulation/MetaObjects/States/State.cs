@@ -140,20 +140,17 @@ public partial class State : Polity
     public override void LoadFromSave()
     {
         base.LoadFromSave();
-        claims = [.. claimIds.Select(p => ObjectManager.GetRegion(p))];
+        claims = [.. claimIds.Select(ObjectManager.GetRegion)];
         vassals = [..vassalIds.Select(ObjectManager.GetState)];
         alliances = [..allianceIds.Select(ObjectManager.GetAlliance)];
         enemies = [..enemyIds.Select(ObjectManager.GetState)];
         wars = new Dictionary<War, War.WarSide>(warIds.Select(pair => new KeyValuePair<War, War.WarSide>(ObjectManager.GetWar(pair.Key), pair.Value)).ToDictionary());
         foreach (ulong relationId in relationIds)
         {
-            DiplomaticRelations relation = simManager.relationIds[relationId];
-            if (relation.initiatorId == id)
+            if (simManager.relationIds.TryGetValue(relationId, out DiplomaticRelations relation))
             {
-                relations.Add(ObjectManager.GetState(relation.recipientId), relation);
-            } else
-            {
-                relations.Add(ObjectManager.GetState(relation.initiatorId), relation); 
+                if (relation.initiator == this) relations.Add(relation.recipient, relation);  
+                else relations.Add(relation.initiator, relation);                 
             }
         }
     }

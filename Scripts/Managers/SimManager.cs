@@ -113,6 +113,7 @@ public partial class SimManager : Node
     public void SaveSimToFile(string path)
     {
         regionIds.Values.ToList().ForEach(r => r.PrepareForSave());
+        tradeZoneIds.Values.ToList().ForEach(r => r.PrepareForSave());
         statesIds.Values.ToList().ForEach(r => r.PrepareForSave());
         cultureIds.Values.ToList().ForEach(r => r.PrepareForSave());
         allianceIds.Values.ToList().ForEach(r => r.PrepareForSave());
@@ -200,12 +201,13 @@ public partial class SimManager : Node
         foreach (Region region in regionIds.Values) region.GetBorderingRegions();
 
         regionIds.Values.ToList().ForEach(r => r.LoadFromSave());
-        statesIds.Values.ToList().ForEach(r => r.LoadFromSave());
+        tradeZoneIds.Values.ToList().ForEach(r => r.LoadFromSave());
         cultureIds.Values.ToList().ForEach(r => r.LoadFromSave());
         allianceIds.Values.ToList().ForEach(r => r.LoadFromSave());
         warIds.Values.ToList().ForEach(r => r.LoadFromSave());
         oceanIds.Values.ToList().ForEach(r => r.LoadFromSave());
         relationIds.Values.ToList().ForEach(r => r.LoadFromSave());
+        statesIds.Values.ToList().ForEach(r => r.LoadFromSave());
     }
    public void InitTerrainTiles()
     {

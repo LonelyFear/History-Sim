@@ -178,15 +178,11 @@ public partial class Region : PopObject, ISaveable
     {
         base.PrepareForSave();
         tradeLinkedRegionIds = [..tradeLinkedRegions.Select(r => r.id)];
-        //buildingIds = [..buildings.Select(b => b.id)];
-        //economy.PrepareForSave();
     }
     public override void LoadFromSave()
     {
         base.LoadFromSave();
         tradeLinkedRegions = [..tradeLinkedRegionIds.Select(r => ObjectManager.GetRegion(r))];
-        //buildings = [..buildingIds.Select(AssetManager.GetBuilding)];
-        //economy.LoadFromSave();
     }
     public override void AddPop(Pop pop)
     {
