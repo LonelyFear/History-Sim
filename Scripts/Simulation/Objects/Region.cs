@@ -443,7 +443,9 @@ public partial class Region : PopObject, ISaveable
         if (!checks) return;
 
         long attackerPower;
-        attackerPower = owner.armyPower;
+        float sizeRatio = owner.GetOverlord().size/Mathf.Min(owner.GetOverlord().maxSize, 20f);
+        float bonus = 40 * Mathf.Min(1f - Mathf.Pow(sizeRatio, 2), 1);
+        attackerPower = (long)Math.Floor(owner.armyPower * bonus);
 
         if (Battle.CalcBattle(target, attackerPower, 10000))
         {
