@@ -23,6 +23,6 @@ public sealed partial class Vector2IFormatter<TWriteBuffer, TReadBuffer> : IMess
 
 public sealed partial class Vector2IFormatterFactory : MessagePackFormatterFactory
 {
-    public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+    public override object CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
         => type == typeof(Vector2I) ? new Vector2IFormatter<TWriteBuffer, TReadBuffer>() : null;
 }

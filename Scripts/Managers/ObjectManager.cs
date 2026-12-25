@@ -309,7 +309,9 @@ public static class ObjectManager
             {
                 id = GetId(),
                 initiator = initiator,
-                recipient = target
+                recipient = target,
+                initiatorId = initiator.id,
+                recipientId = target.id
             };
             initiator.relations[target] = relations;
             target.relations[initiator] = relations;
@@ -418,12 +420,12 @@ public static class ObjectManager
     {
         lock (locker)
         {
-            simManager.currentId++;
-            if (simManager.currentId == ulong.MaxValue)
+            simManager.simData.currentId++;
+            if (simManager.simData.currentId == ulong.MaxValue)
             {
-                simManager.currentId = 1;
+                simManager.simData.currentId = 1;
             }
-            return simManager.currentId;              
+            return simManager.simData.currentId;              
         }
     }
 }

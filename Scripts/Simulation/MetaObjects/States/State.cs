@@ -10,7 +10,7 @@ using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 namespace PixelHistory.Objects.States.Base;
 [MessagePackObject(AllowPrivate = true)]
 
-public partial class State : Polity, ISaveable
+public partial class State : Polity
 {
     [Key(50)] public string baseName = "Nation";
     [Key(51)] public string leaderTitle { get; set; } = "King";
@@ -129,6 +129,7 @@ public partial class State : Polity, ISaveable
     public override void PrepareForSave()
     {
         base.PrepareForSave();
+        claimIds = [..claims.Select(v => v.id)];
         vassalIds = [..vassals.Select(v => v.id)];
         allianceIds = [..alliances.Select(v => v.id)];
         enemyIds = [..enemies.Select(v => v.id)];
@@ -139,6 +140,7 @@ public partial class State : Polity, ISaveable
     public override void LoadFromSave()
     {
         base.LoadFromSave();
+        claims = [.. claimIds.Select(p => ObjectManager.GetRegion(p))];
         vassals = [..vassalIds.Select(ObjectManager.GetState)];
         alliances = [..allianceIds.Select(ObjectManager.GetAlliance)];
         enemies = [..enemyIds.Select(ObjectManager.GetState)];

@@ -110,8 +110,6 @@ public partial class SavesPanel : Control
 		}
 	}
 
-
-
 	public void DeselectSave(SaveButton saveButton)
 	{
 		saveButton.selected = false;
@@ -126,6 +124,7 @@ public partial class SavesPanel : Control
 			LoadingScreen loadingScreen = game.GetNode<LoadingScreen>("Loading/Loading Screen");
 			loadingScreen.savePath = selectedSave;
 			GetTree().Root.AddChild(game);
+			loadingScreen.SetWorldSettings(null);
 			GetParent().QueueFree();
 		}
 	}

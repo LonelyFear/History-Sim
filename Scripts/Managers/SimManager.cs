@@ -60,7 +60,6 @@ public partial class SimManager : Node
 
     // Misc
     public uint currentPopBatch = 0;
-    public ulong currentId = 20;
     public bool simLoadedFromSave = false;
 
     // Random
@@ -120,6 +119,7 @@ public partial class SimManager : Node
         warIds.Values.ToList().ForEach(r => r.PrepareForSave());
         oceanIds.Values.ToList().ForEach(r => r.PrepareForSave());
         regionIds.Values.ToList().ForEach(r => r.PrepareForSave());
+        relationIds.Values.ToList().ForEach(r => r.PrepareForSave());
 
         simData.currentTick = timeManager.ticks;
 
@@ -199,9 +199,13 @@ public partial class SimManager : Node
         });
         foreach (Region region in regionIds.Values) region.GetBorderingRegions();
 
+        regionIds.Values.ToList().ForEach(r => r.LoadFromSave());
         statesIds.Values.ToList().ForEach(r => r.LoadFromSave());
         cultureIds.Values.ToList().ForEach(r => r.LoadFromSave());
         allianceIds.Values.ToList().ForEach(r => r.LoadFromSave());
+        warIds.Values.ToList().ForEach(r => r.LoadFromSave());
+        oceanIds.Values.ToList().ForEach(r => r.LoadFromSave());
+        relationIds.Values.ToList().ForEach(r => r.LoadFromSave());
     }
    public void InitTerrainTiles()
     {
@@ -265,7 +269,7 @@ public partial class SimManager : Node
         Pop.rng = rng;
         NamedObject.rng = rng;
     }
-    public void OnWorldgenFinished()
+    public void BuildSimulation()
     {
         SaveManager.world = worldGenerator;
         worldSize = worldGenerator.WorldSize;
@@ -287,25 +291,13 @@ public partial class SimManager : Node
             OceanGenerator oceanGenerator = new(this);
             oceanGenerator.GenerateOceans();
         }
-        try
-        {
-            foreach (Region region in regionIds.Values)
-            {
-                region.GetConnections();
-            }
-        }
-        catch (Exception e)
-        {
-            GD.PushError(e);
-        }
-        foreach (Region region in regionIds.Values) if (region.habitable) tickedRegions.Add(region);
-        SimStarted?.Invoke();        
-
-        StartSimulation();
+        foreach (Region region in regionIds.Values) region.GetConnections();
+        foreach (Region region in regionIds.Values) if (region.habitable) tickedRegions.Add(region);   
     }
-
-    void StartSimulation()
+    public void StartSimulation()
     {
+        SimStarted?.Invoke();  
+        simLoadedFromSave = false;
         foreach (Region region in tickedRegions)
         {
             double nodeChance = 0.004;

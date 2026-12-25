@@ -12,10 +12,12 @@ offset_bottom = 649.0
 theme = ExtResource("1_llxib")
 theme_override_constants/side_margin = 0
 theme_override_font_sizes/font_size = 20
-current_tab = 0
+current_tab = 1
 tab_0/title = "AI Settings"
+tab_1/title = "State Editor"
 
 [node name="AISettings" type="Control" parent="." unique_id=1239930479]
+visible = false
 layout_mode = 2
 script = ExtResource("2_4upro")
 metadata/_custom_type_script = "uid://blswy3ubi5qm2"
@@ -81,11 +83,11 @@ theme_override_font_sizes/font_size = 25
 text = "End All Wars"
 
 [node name="StateEditor" type="Control" parent="." unique_id=297006755]
-visible = false
 layout_mode = 2
 script = ExtResource("3_dy2qq")
 metadata/_custom_type_script = "uid://blswy3ubi5qm2"
 metadata/_tab_index = 1
+metadata/_tab_name = "State Editor"
 
 [node name="Margin" type="MarginContainer" parent="StateEditor" unique_id=504030082]
 layout_mode = 1

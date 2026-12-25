@@ -31,7 +31,6 @@ public partial class WorldGenerator
 
     [Key(4)]
     public int WindNoiseSeed { get; set; } = 1;
-    [IgnoreMember] public WorldgenFinished worldgenFinishedEvent;
     [Key(5)] public Cell[,] cells;
     [IgnoreMember] public Random rng;
     [IgnoreMember]
@@ -141,10 +140,6 @@ public partial class WorldGenerator
         //GD.Print("Worldgen Started");
         Stage = WorldGenStage.FINISHING;
         // TODO: Add water flow simulations
-    }
-    public void FinishWorldgen()
-    {
-        worldgenFinishedEvent.Invoke();
     }
 
     public void SaveTerrainToFile(string path)

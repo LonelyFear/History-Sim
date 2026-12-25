@@ -8,13 +8,12 @@ using PixelHistory.Objects.Wars;
 using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [UnionTag<Ocean>(0)]
-[UnionTag<SeaZone>(1)]
-[UnionTag<TradeZone>(2)]
-[UnionTag<War>(3)]
-[UnionTag<Character>(4)]
+[UnionTag<TradeZone>(1)]
+[UnionTag<War>(2)]
+[UnionTag<Character>(3)]
 [MessagePackObject]
 
-public abstract class NamedObject
+public abstract class NamedObject : ISaveable
 {
     public static SimManager simManager;
 

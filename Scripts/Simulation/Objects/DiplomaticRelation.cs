@@ -4,7 +4,7 @@ using PixelHistory.Objects.States.Base;
 using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
-public partial class DiplomaticRelations { 
+public partial class DiplomaticRelations : ISaveable { 
     [Key(0)] public ulong id {get; set;}
     [Key(1)] public float opinion {get; set;} = 0f;
     [Key(2)] int truceEnd {get; set;} = 0;
@@ -16,6 +16,19 @@ public partial class DiplomaticRelations {
     public static TimeManager timeManager;
     
     [IgnoreMember] object relationLock = new();
+
+    public void PrepareForSave()
+    {
+        initiatorId = initiator.id;
+        recipientId = recipient.id;
+    }
+
+    public void LoadFromSave()
+    {
+        initiator = ObjectManager.GetState(initiatorId);
+        recipient = ObjectManager.GetState(recipientId);
+    }
+
     public void ChangeOpinion(float value)
     {
         lock (relationLock)

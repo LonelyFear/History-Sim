@@ -7,7 +7,7 @@ using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [UnionTag<Culture>(0)]
 [UnionTag<Region>(1)]
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public abstract class PopObject : NamedObject
 {
     [Key(7)] public long population { get; set; } = 0;
@@ -17,7 +17,7 @@ public abstract class PopObject : NamedObject
 
     [IgnoreMember] public HashSet<Pop> pops = [];
     [Key(12)] public HashSet<ulong> popsIds { get; set; }
-    [IgnoreMember] public static TimeManager timeManager;
+    public static TimeManager timeManager;
     [Key(13)] public Dictionary<string, long> professions { get; set; } = [];
     [Key(14)] protected Dictionary<ulong, long> cultureIds { get; set; } = [];
     [IgnoreMember] public Dictionary<Culture, long> cultures { get; set; } = [];

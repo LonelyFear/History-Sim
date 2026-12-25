@@ -42,7 +42,7 @@ public partial class WorldSettingsPanel : Panel
 		GetTree().Root.AddChild(GD.Load<PackedScene>("res://Scenes/game.tscn").Instantiate());
 		loadingScreen = GetNode<LoadingScreen>("/root/Game/Loading/Loading Screen");
 		
-		loadingScreen.worldSettings = new WorldSettings()
+		loadingScreen.SetWorldSettings(new WorldSettings()
 		{
 			worldName = worldName,
 			worldSeed = seed,
@@ -52,7 +52,7 @@ public partial class WorldSettingsPanel : Panel
 			useRandomMap = !heightmapCheckbox.ButtonPressed,
 			useRivers = riverCheckbox.ButtonPressed,
 			multiplier = sizeDropdown.GetSelectedId()			
-		};
+		});
 		GetParent().QueueFree();
 	}
 }

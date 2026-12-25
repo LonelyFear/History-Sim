@@ -7,7 +7,7 @@ using PixelHistory.Objects.States.Diplomacy;
 using IgnoreMemberAttribute = MessagePack.IgnoreMemberAttribute;
 
 [MessagePackObject(AllowPrivate = true)]
-public partial class Pop
+public partial class Pop 
 {
     [Key(1)] public ulong id;
     [Key(2)] public int population { get; set; } = 0;
@@ -33,7 +33,7 @@ public partial class Pop
     [Key(16)] public uint batchId { get; set; } = 1;
 
     //[IgnoreMember] public static SimManager simManager;
-    [IgnoreMember] public static Random rng = null;
+    public static Random rng = null;
     [Key(18)] public float wealth { get; set; } = 0f;
     [Key(19)] public int ownedLand { get; set; } = 0;
     [Key(22)] string socialClassId = "farmer";

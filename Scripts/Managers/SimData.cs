@@ -14,4 +14,5 @@ public class SimData
     public bool allowWars = true;
     public bool allowAlliances = true;
     public float aiAgressionMultiplier = 1f;
+    public ulong currentId = 20;
 }

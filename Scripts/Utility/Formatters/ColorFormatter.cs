@@ -16,6 +16,6 @@ public sealed partial class ColorFormatter<TWriteBuffer, TReadBuffer> : IMessage
 
 public sealed partial class ColorFormatterFactory : MessagePackFormatterFactory
 {
-    public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+    public override object CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
         => type == typeof(Color) ? new ColorFormatter<TWriteBuffer, TReadBuffer>() : null;
 }

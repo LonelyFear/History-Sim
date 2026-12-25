@@ -6,7 +6,7 @@ public partial class LoadingScreen : Control
 {
     [Export] SimManager simManager;
     [Export] StreamlineRenderer streamlineRenderer;
-    Task task;
+    Task task = Task.CompletedTask;
     TimeManager time;
     GameUI ui;
     Label splash;
@@ -16,7 +16,7 @@ public partial class LoadingScreen : Control
     bool firstFrameDone = false;
     public string savePath = null;
     TerrainMap map;
-    public WorldSettings worldSettings;
+    WorldSettings worldSettings;
     WorldGenerator generator = null;
     public override void _Ready()
     {
@@ -30,6 +30,11 @@ public partial class LoadingScreen : Control
         GetNode<TextureProgressBar>("ProgressBar").Value = 0;
         AssetManager.LoadAssets();
 	}
+    public void SetWorldSettings(WorldSettings settings)
+    {
+        worldSettings = settings;
+        LoadSimulation();
+    }
     public void LoadWorldSettings()
     {
         // Assigns stats to generator
@@ -45,40 +50,46 @@ public partial class LoadingScreen : Control
         };
         simManager.simData.worldName = worldSettings.worldName;      
     }
-    public override void _Process(double delta)
-    {
-        try
-        {
-            if (!firstFrameDone)
-            {
-                if (savePath != null && DirAccess.Open(savePath) != null)
-                {
-                    WorldGenerator loadedWorld = WorldGenerator.LoadFromSave(savePath);
-                    simManager.LoadSimFromFile(savePath);
-
-                    if (loadedWorld != null)
-                    {
-                        generator = loadedWorld;            
-                    }
-                } else
-                {
-                    LoadWorldSettings();
-                }
-                firstFrameDone = true;
-                // Connection
-                //giveGeneratorEvent.Invoke(this, null);
-
-                generator.worldgenFinishedEvent += simManager.OnWorldgenFinished;
-                simManager.worldGenerator = generator;
-                map.world = generator;            
+    async void LoadSimulation()
+    {  
+        try {
+            if (savePath != null && DirAccess.Open(savePath) != null){
+                GD.Print("Loading Sim From Save");
+                simManager.LoadSimFromFile(savePath);
+                generator = WorldGenerator.LoadFromSave(savePath);
+            } else {
+                GD.Print("Generating New Sim");
+                LoadWorldSettings();
             }
+            simManager.worldGenerator = generator;
+            map.world = generator;      
 
-            if (task == null && generator.WorldExists == false)
+            if (!generator.WorldExists)
             {
                 task = Task.Run(generator.GenerateWorld);
+                await task;
             }
+            
+            textureGenerated = true;
+            splash.Text = "Settling World...";
+            map.Init();
+            map.SetMapImageTexture(generator.GetTerrainImage(TerrainMapMode.HEIGHTMAP_REALISTIC));
 
-            float tileCount = generator.WorldSize.X * generator.WorldSize.Y;
+            await Task.Run(simManager.BuildSimulation);
+            simManager.StartSimulation();       
+        } 
+        catch (Exception e)
+        {
+            GD.PushError(e);
+        }
+        camera.controlEnabled = true;
+        ui.forceHide = false;
+        QueueFree();
+    }
+    public override void _Process(double delta)
+    {
+        if (!task.IsCompleted && generator != null)
+        {
             GetNode<TextureProgressBar>("ProgressBar").Value = (int)generator.Stage/10f * 100;
             splash.Text = generator.Stage switch
             {
@@ -94,37 +105,6 @@ public partial class LoadingScreen : Control
                 WorldGenStage.RIVERS => "Carving Rivers...",
                 _ => "Settling World...",
             };
-            //splash.Text = "Generating World";
-
-
-            if ((task == null || task.IsCompleted) && !textureGenerated)
-            {
-                textureGenerated = true;
-                splash.Text = "Finishing Up...";
-                map.Init();
-
-                try
-                {
-                    map.SetMapImageTexture(generator.GetTerrainImage(TerrainMapMode.HEIGHTMAP_REALISTIC));
-                } catch (Exception e)
-                {
-                    GD.PushError(e);
-                }
-                    
-                streamlineRenderer.world = generator;
-                streamlineRenderer.QueueRedraw();  
-            }
-            else if (task == null || task.IsCompleted)
-            {                
-                generator.FinishWorldgen();
-                camera.controlEnabled = true;
-                ui.forceHide = false;
-                QueueFree();
-                //GD.Print("I shouldnt show up");
-            }            
-        } catch (Exception e)
-        {
-            GD.PushError(e);
         }
     }
 }
